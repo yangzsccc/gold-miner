@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gold-miner-classic-v2';
+const CACHE_NAME = 'gold-miner-classic-v3';
 
 const PRECACHE_URLS = [
   './',
@@ -43,26 +43,41 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Stale-while-revalidate for same-origin static assets: instant offline launch,
-// automatic background freshness whenever online.
+// Network-first for HTML/JS/CSS so pushed updates appear on the very first open,
+// falling back seamlessly to precached assets when offline or in airplane mode.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
+  const isAssetImage = reqUrl.pathname.endsWith('.png') || reqUrl.pathname.endsWith('.svg');
 
-      return cached || networkFetch;
-    })
+  if (isAssetImage) {
+    event.respondWith(
+      caches.match(event.request).then(
+        (cached) =>
+          cached ||
+          fetch(event.request).then((response) => {
+            if (response && response.ok && response.type === 'basic') {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
+            return response;
+          })
+      )
+    );
+    return;
+  }
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

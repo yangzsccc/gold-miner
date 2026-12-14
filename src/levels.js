@@ -1,7 +1,9 @@
 /**
- * 10 handcrafted classic portrait levels + fair seeded endless generator (Level 11+).
+ * 10 handcrafted dense classic portrait levels (24-30 items each) +
+ * lush seeded endless generator (Level 11+, 24-30 items each).
  * Every coordinate lives within the portrait logical world (450 x 760),
- * safely inside the winch's +/-74 degree sweep arc and non-overlapping.
+ * safely inside the winch's +/-74 degree sweep arc, non-overlapping,
+ * and with clean horizontal mole corridors.
  */
 
 import { ITEM_SPECS, WORLD, getGoalForLevel, getLevelGoalDelta } from './constants.js';
@@ -64,257 +66,428 @@ function makeEntity(id, raw, seedIndex, rng) {
 }
 
 const HANDCRAFTED_LEVELS = [
-  // Level 1: Welcoming classic gold mine (Target +650, Map ~1900)
+  // Level 1: Lush classic gold valley (24 items)
   {
     name: '初入淘金谷',
     theme: 'canyon',
     items: [
-      { type: 'gold_small', x: 115, y: 255 },
-      { type: 'gold_tiny', x: 225, y: 235 },
-      { type: 'gold_small', x: 340, y: 268 },
-      { type: 'rock_small', x: 170, y: 330 },
-      { type: 'gold_medium', x: 295, y: 350 },
-      { type: 'bag', x: 85, y: 385 },
-      { type: 'rock_small', x: 370, y: 405 },
-      { type: 'gold_medium', x: 165, y: 465 },
-      { type: 'gold_tiny', x: 265, y: 445 },
-      { type: 'rock_large', x: 325, y: 525 },
-      { type: 'gold_large', x: 110, y: 595 },
-      { type: 'gold_small', x: 235, y: 585 },
-      { type: 'gold_large', x: 355, y: 650 },
-      { type: 'gold_tiny', x: 195, y: 678 },
+      { type: 'gold_tiny', x: 64, y: 198 },
+      { type: 'gold_small', x: 146, y: 214 },
+      { type: 'gold_tiny', x: 225, y: 196 },
+      { type: 'gold_small', x: 306, y: 214 },
+      { type: 'gold_tiny', x: 388, y: 202 },
+
+      { type: 'rock_small', x: 86, y: 274 },
+      { type: 'gold_tiny', x: 192, y: 272 },
+      { type: 'rock_small', x: 266, y: 284 },
+      { type: 'gold_medium', x: 368, y: 286 },
+
+      { type: 'bag', x: 56, y: 356 },
+      { type: 'gold_medium', x: 148, y: 358 },
+      { type: 'gold_small', x: 236, y: 356 },
+      { type: 'rock_small', x: 314, y: 368 },
+      { type: 'gold_tiny', x: 396, y: 362 },
+
+      { type: 'gold_small', x: 102, y: 444 },
+      { type: 'rock_large', x: 204, y: 448 },
+      { type: 'gold_medium', x: 304, y: 454 },
+      { type: 'bag', x: 392, y: 444 },
+
+      { type: 'gold_large', x: 86, y: 556 },
+      { type: 'gold_tiny', x: 176, y: 534 },
+      { type: 'gold_small', x: 256, y: 548 },
+      { type: 'rock_large', x: 352, y: 554 },
+
+      { type: 'gold_medium', x: 178, y: 656 },
+      { type: 'gold_large', x: 316, y: 668 },
+      { type: 'gold_tiny', x: 66, y: 676 },
     ],
   },
 
-  // Level 2: First Diamond & Rich Nuggets (Target +545, Map ~2550)
+  // Level 2: Gleaming Shallow Vein (25 items, introduces diamonds)
   {
     name: '闪耀浅矿脉',
     theme: 'canyon',
     items: [
-      { type: 'gold_tiny', x: 90, y: 245 },
-      { type: 'rock_small', x: 190, y: 260 },
-      { type: 'gold_small', x: 290, y: 245 },
-      { type: 'rock_small', x: 375, y: 280 },
-      { type: 'gold_medium', x: 120, y: 345 },
-      { type: 'bag', x: 245, y: 335 },
-      { type: 'gold_small', x: 355, y: 375 },
-      { type: 'rock_large', x: 180, y: 445 },
-      { type: 'gold_medium', x: 295, y: 455 },
-      { type: 'diamond', x: 82, y: 495 },
-      { type: 'bag', x: 382, y: 515 },
-      { type: 'gold_large', x: 165, y: 595 },
-      { type: 'rock_small', x: 275, y: 575 },
-      { type: 'gold_large', x: 345, y: 650 },
-      { type: 'gold_tiny', x: 85, y: 660 },
+      { type: 'gold_tiny', x: 58, y: 198 },
+      { type: 'rock_small', x: 132, y: 210 },
+      { type: 'gold_small', x: 222, y: 198 },
+      { type: 'rock_small', x: 314, y: 210 },
+      { type: 'gold_tiny', x: 392, y: 198 },
+
+      { type: 'gold_medium', x: 78, y: 286 },
+      { type: 'gold_tiny', x: 178, y: 274 },
+      { type: 'bag', x: 268, y: 278 },
+      { type: 'gold_small', x: 366, y: 284 },
+
+      { type: 'rock_small', x: 134, y: 364 },
+      { type: 'gold_medium', x: 224, y: 368 },
+      { type: 'diamond', x: 318, y: 356 },
+      { type: 'rock_small', x: 392, y: 368 },
+      { type: 'gold_tiny', x: 54, y: 382 },
+
+      { type: 'diamond', x: 68, y: 462 },
+      { type: 'rock_large', x: 162, y: 458 },
+      { type: 'gold_small', x: 266, y: 452 },
+      { type: 'gold_medium', x: 358, y: 462 },
+
+      { type: 'gold_large', x: 102, y: 572 },
+      { type: 'gold_tiny', x: 204, y: 546 },
+      { type: 'rock_small', x: 284, y: 548 },
+      { type: 'bag', x: 386, y: 554 },
+
+      { type: 'gold_small', x: 214, y: 638 },
+      { type: 'gold_large', x: 328, y: 664 },
+      { type: 'gold_medium', x: 96, y: 684 },
     ],
   },
 
-  // Level 3: Moles Arrive! (Target +815, Map ~3050)
+  // Level 3: Mole Burrow (24 items, clean horizontal mole corridors)
   {
     name: '淘气地鼠洞',
     theme: 'timber',
     items: [
-      { type: 'gold_small', x: 95, y: 245 },
-      { type: 'gold_tiny', x: 225, y: 235 },
-      { type: 'gold_small', x: 355, y: 255 },
-      { type: 'mole', x: 120, y: 315, minX: 48, maxX: 402, dir: 1 },
-      { type: 'rock_small', x: 130, y: 390 },
-      { type: 'gold_medium', x: 235, y: 395 },
-      { type: 'rock_small', x: 345, y: 395 },
-      { type: 'mole_diamond', x: 330, y: 472, minX: 46, maxX: 404, dir: -1 },
-      { type: 'bag', x: 90, y: 540 },
-      { type: 'gold_large', x: 205, y: 565 },
-      { type: 'rock_large', x: 330, y: 565 },
-      { type: 'diamond', x: 388, y: 645 },
-      { type: 'gold_large', x: 112, y: 660 },
-      { type: 'gold_medium', x: 255, y: 670 },
+      { type: 'gold_small', x: 66, y: 200 },
+      { type: 'gold_tiny', x: 150, y: 194 },
+      { type: 'gold_small', x: 234, y: 202 },
+      { type: 'gold_tiny', x: 318, y: 194 },
+      { type: 'gold_small', x: 392, y: 204 },
+
+      { type: 'rock_small', x: 112, y: 256 },
+      { type: 'gold_tiny', x: 225, y: 254 },
+      { type: 'rock_small', x: 340, y: 256 },
+
+      // Mole Corridor 1 (y = 316, clear band y = 285..347)
+      { type: 'mole', x: 115, y: 316, minX: 46, maxX: 404, dir: 1 },
+
+      { type: 'gold_medium', x: 74, y: 386 },
+      { type: 'rock_small', x: 160, y: 384 },
+      { type: 'gold_medium', x: 244, y: 388 },
+      { type: 'diamond', x: 324, y: 382 },
+      { type: 'rock_small', x: 392, y: 388 },
+
+      // Mole Corridor 2 (y = 456, clear band y = 425..487)
+      { type: 'mole_diamond', x: 335, y: 456, minX: 46, maxX: 404, dir: -1 },
+
+      { type: 'bag', x: 68, y: 530 },
+      { type: 'gold_small', x: 150, y: 532 },
+      { type: 'gold_large', x: 246, y: 550 },
+      { type: 'rock_large', x: 356, y: 548 },
+
+      { type: 'gold_large', x: 94, y: 648 },
+      { type: 'gold_tiny', x: 184, y: 632 },
+      { type: 'gold_medium', x: 266, y: 668 },
+      { type: 'diamond', x: 374, y: 644 },
+      { type: 'gold_tiny', x: 384, y: 704 },
     ],
   },
 
-  // Level 4: TNT & Bones Introduction (Target +1085, Map ~3400)
+  // Level 4: Powder Keg Mine (26 items, introduces TNT & bones/skulls)
   {
     name: '火药老矿坑',
     theme: 'timber',
     items: [
-      { type: 'bone', x: 105, y: 248 },
-      { type: 'gold_small', x: 225, y: 245 },
-      { type: 'skull', x: 350, y: 252 },
-      { type: 'rock_small', x: 155, y: 330 },
-      { type: 'tnt', x: 225, y: 348 },
-      { type: 'rock_small', x: 295, y: 330 },
-      { type: 'gold_medium', x: 82, y: 405 },
-      { type: 'gold_medium', x: 372, y: 405 },
-      { type: 'diamond', x: 225, y: 455 },
-      { type: 'rock_large', x: 135, y: 505 },
-      { type: 'rock_large', x: 318, y: 505 },
-      { type: 'bag', x: 225, y: 550 },
-      { type: 'gold_large', x: 92, y: 630 },
-      { type: 'diamond', x: 225, y: 665 },
-      { type: 'gold_large', x: 358, y: 630 },
+      { type: 'bone', x: 64, y: 198 },
+      { type: 'gold_tiny', x: 142, y: 200 },
+      { type: 'gold_small', x: 225, y: 198 },
+      { type: 'gold_tiny', x: 308, y: 200 },
+      { type: 'skull', x: 388, y: 202 },
+
+      { type: 'gold_small', x: 78, y: 268 },
+      { type: 'rock_small', x: 160, y: 274 },
+      { type: 'gold_medium', x: 248, y: 278 },
+      { type: 'rock_small', x: 338, y: 276 },
+
+      { type: 'gold_medium', x: 68, y: 356 },
+      { type: 'tnt', x: 152, y: 358 },
+      { type: 'diamond', x: 230, y: 358 },
+      { type: 'tnt', x: 308, y: 358 },
+      { type: 'gold_medium', x: 388, y: 358 },
+
+      { type: 'rock_large', x: 108, y: 454 },
+      { type: 'gold_small', x: 204, y: 444 },
+      { type: 'bag', x: 282, y: 446 },
+      { type: 'rock_large', x: 368, y: 458 },
+
+      { type: 'gold_tiny', x: 52, y: 540 },
+      { type: 'gold_medium', x: 140, y: 554 },
+      { type: 'diamond', x: 234, y: 544 },
+      { type: 'bone', x: 310, y: 548 },
+      { type: 'gold_small', x: 388, y: 552 },
+
+      { type: 'gold_large', x: 96, y: 664 },
+      { type: 'diamond', x: 225, y: 656 },
+      { type: 'gold_large', x: 354, y: 664 },
     ],
   },
 
-  // Level 5: Diamond Cavern (Target +1355, Map ~4500)
+  // Level 5: Crystal Diamond Cavern (27 items)
   {
     name: '水晶钻石窟',
     theme: 'crystal',
     items: [
-      { type: 'rock_small', x: 115, y: 255 },
-      { type: 'gold_tiny', x: 225, y: 238 },
-      { type: 'rock_small', x: 335, y: 255 },
-      { type: 'diamond', x: 75, y: 335 },
-      { type: 'gold_medium', x: 185, y: 335 },
-      { type: 'diamond', x: 275, y: 335 },
-      { type: 'gold_small', x: 375, y: 340 },
-      { type: 'mole_diamond', x: 110, y: 420, minX: 48, maxX: 402, dir: 1 },
-      { type: 'rock_large', x: 145, y: 505 },
-      { type: 'tnt', x: 230, y: 505 },
-      { type: 'rock_large', x: 315, y: 505 },
-      { type: 'diamond', x: 82, y: 595 },
-      { type: 'gold_large', x: 195, y: 615 },
-      { type: 'bag', x: 295, y: 605 },
-      { type: 'diamond', x: 382, y: 600 },
-      { type: 'gold_large', x: 325, y: 685 },
-      { type: 'gold_medium', x: 120, y: 685 },
+      { type: 'gold_tiny', x: 56, y: 196 },
+      { type: 'rock_small', x: 126, y: 206 },
+      { type: 'diamond', x: 202, y: 198 },
+      { type: 'gold_small', x: 276, y: 204 },
+      { type: 'rock_small', x: 352, y: 206 },
+      { type: 'gold_tiny', x: 410, y: 202 },
+
+      { type: 'diamond', x: 64, y: 278 },
+      { type: 'gold_medium', x: 152, y: 288 },
+      { type: 'gold_tiny', x: 238, y: 276 },
+      { type: 'diamond', x: 306, y: 282 },
+      { type: 'gold_small', x: 384, y: 286 },
+
+      // Mole Corridor (y = 362, clear band y = 330..394)
+      { type: 'mole_diamond', x: 112, y: 362, minX: 46, maxX: 404, dir: 1 },
+
+      { type: 'rock_large', x: 84, y: 444 },
+      { type: 'diamond', x: 168, y: 438 },
+      { type: 'tnt', x: 238, y: 444 },
+      { type: 'diamond', x: 308, y: 438 },
+      { type: 'rock_large', x: 382, y: 448 },
+
+      { type: 'gold_small', x: 62, y: 540 },
+      { type: 'gold_large', x: 164, y: 556 },
+      { type: 'bag', x: 264, y: 542 },
+      { type: 'gold_medium', x: 354, y: 552 },
+
+      { type: 'diamond', x: 70, y: 636 },
+      { type: 'gold_tiny', x: 140, y: 650 },
+      { type: 'gold_medium', x: 222, y: 668 },
+      { type: 'diamond', x: 306, y: 634 },
+      { type: 'gold_large', x: 368, y: 678 },
+      { type: 'bag', x: 108, y: 704 },
     ],
   },
 
-  // Level 6: Mystery Bag Fiesta (Target +1625, Map ~4800)
+  // Level 6: Mystery Bag Fiesta (26 items)
   {
     name: '幸运福袋谷',
     theme: 'canyon',
     items: [
-      { type: 'bag', x: 95, y: 265 },
-      { type: 'gold_small', x: 225, y: 248 },
-      { type: 'bag', x: 355, y: 265 },
-      { type: 'mole', x: 340, y: 335, minX: 48, maxX: 402, dir: -1 },
-      { type: 'gold_medium', x: 130, y: 410 },
-      { type: 'diamond', x: 225, y: 405 },
-      { type: 'gold_medium', x: 320, y: 410 },
-      { type: 'rock_small', x: 75, y: 490 },
-      { type: 'bag', x: 175, y: 495 },
-      { type: 'bag', x: 278, y: 495 },
-      { type: 'rock_small', x: 378, y: 490 },
-      { type: 'mole_diamond', x: 95, y: 568, minX: 46, maxX: 404, dir: 1 },
-      { type: 'gold_large', x: 110, y: 655 },
-      { type: 'diamond', x: 225, y: 650 },
-      { type: 'gold_large', x: 345, y: 655 },
-      { type: 'gold_small', x: 225, y: 710 },
+      { type: 'bag', x: 70, y: 204 },
+      { type: 'gold_tiny', x: 150, y: 196 },
+      { type: 'gold_small', x: 225, y: 204 },
+      { type: 'gold_tiny', x: 300, y: 196 },
+      { type: 'bag', x: 380, y: 204 },
+
+      { type: 'rock_small', x: 112, y: 266 },
+      { type: 'gold_small', x: 225, y: 266 },
+      { type: 'rock_small', x: 338, y: 266 },
+
+      // Mole Corridor 1 (y = 328, clear band 298..358)
+      { type: 'mole', x: 340, y: 328, minX: 46, maxX: 404, dir: -1 },
+
+      { type: 'gold_medium', x: 72, y: 398 },
+      { type: 'bag', x: 154, y: 398 },
+      { type: 'diamond', x: 228, y: 392 },
+      { type: 'bag', x: 302, y: 398 },
+      { type: 'gold_medium', x: 384, y: 398 },
+
+      { type: 'rock_small', x: 64, y: 476 },
+      { type: 'gold_small', x: 146, y: 476 },
+      { type: 'gold_medium', x: 230, y: 478 },
+      { type: 'gold_small', x: 316, y: 476 },
+      { type: 'rock_small', x: 392, y: 476 },
+
+      // Mole Corridor 2 (y = 548, clear band 518..578)
+      { type: 'mole_diamond', x: 96, y: 548, minX: 46, maxX: 404, dir: 1 },
+
+      { type: 'gold_large', x: 92, y: 644 },
+      { type: 'bag', x: 184, y: 626 },
+      { type: 'diamond', x: 256, y: 628 },
+      { type: 'gold_large', x: 356, y: 644 },
+      { type: 'gold_medium', x: 222, y: 696 },
+      { type: 'diamond', x: 388, y: 712 },
     ],
   },
 
-  // Level 7: Chain Reaction Mine (Target +1895, Map ~5300)
+  // Level 7: Chain Reaction Mine (28 items)
   {
     name: '连锁爆破坑',
     theme: 'volcanic',
     items: [
-      { type: 'skull', x: 120, y: 250 },
-      { type: 'diamond', x: 225, y: 245 },
-      { type: 'bone', x: 335, y: 250 },
-      { type: 'rock_small', x: 85, y: 335 },
-      { type: 'tnt', x: 165, y: 345 },
-      { type: 'rock_small', x: 225, y: 345 },
-      { type: 'tnt', x: 285, y: 345 },
-      { type: 'rock_small', x: 365, y: 335 },
-      { type: 'diamond', x: 75, y: 440 },
-      { type: 'gold_large', x: 175, y: 455 },
-      { type: 'gold_large', x: 285, y: 455 },
-      { type: 'diamond', x: 382, y: 440 },
-      { type: 'tnt', x: 225, y: 550 },
-      { type: 'rock_large', x: 120, y: 560 },
-      { type: 'rock_large', x: 332, y: 560 },
-      { type: 'diamond', x: 125, y: 665 },
-      { type: 'gold_large', x: 225, y: 670 },
-      { type: 'diamond', x: 330, y: 665 },
-      { type: 'bag', x: 392, y: 685 },
+      { type: 'skull', x: 64, y: 198 },
+      { type: 'gold_small', x: 142, y: 202 },
+      { type: 'diamond', x: 225, y: 198 },
+      { type: 'gold_small', x: 308, y: 202 },
+      { type: 'bone', x: 386, y: 198 },
+
+      { type: 'gold_tiny', x: 54, y: 266 },
+      { type: 'rock_small', x: 120, y: 274 },
+      { type: 'gold_medium', x: 202, y: 276 },
+      { type: 'gold_medium', x: 292, y: 276 },
+      { type: 'rock_small', x: 376, y: 274 },
+
+      { type: 'diamond', x: 58, y: 356 },
+      { type: 'tnt', x: 134, y: 358 },
+      { type: 'rock_small', x: 225, y: 358 },
+      { type: 'tnt', x: 316, y: 358 },
+      { type: 'diamond', x: 394, y: 356 },
+
+      { type: 'gold_small', x: 68, y: 444 },
+      { type: 'gold_large', x: 162, y: 454 },
+      { type: 'gold_large', x: 288, y: 454 },
+      { type: 'gold_small', x: 384, y: 444 },
+
+      { type: 'rock_large', x: 94, y: 554 },
+      { type: 'diamond', x: 174, y: 548 },
+      { type: 'tnt', x: 234, y: 554 },
+      { type: 'diamond', x: 294, y: 548 },
+      { type: 'rock_large', x: 372, y: 556 },
+
+      { type: 'bag', x: 66, y: 656 },
+      { type: 'gold_large', x: 168, y: 672 },
+      { type: 'gold_large', x: 286, y: 672 },
+      { type: 'diamond', x: 392, y: 658 },
     ],
   },
 
-  // Level 8: Mole Express (Target +2165, Map ~5600)
+  // Level 8: Mole Express (26 items, 3 fast clean corridors)
   {
     name: '地鼠快车道',
     theme: 'timber',
     items: [
-      { type: 'gold_small', x: 95, y: 238 },
-      { type: 'diamond', x: 225, y: 236 },
-      { type: 'gold_small', x: 355, y: 238 },
-      { type: 'mole_diamond', x: 90, y: 300, minX: 46, maxX: 404, dir: 1, speed: 94 },
-      { type: 'mole', x: 360, y: 360, minX: 46, maxX: 404, dir: -1, speed: 84 },
-      { type: 'gold_medium', x: 115, y: 428 },
-      { type: 'bag', x: 225, y: 428 },
-      { type: 'gold_medium', x: 335, y: 428 },
-      { type: 'mole_diamond', x: 340, y: 495, minX: 46, maxX: 404, dir: -1, speed: 98 },
-      { type: 'mole_diamond', x: 105, y: 558, minX: 46, maxX: 404, dir: 1, speed: 102 },
-      { type: 'rock_small', x: 165, y: 622 },
-      { type: 'rock_small', x: 285, y: 622 },
-      { type: 'gold_large', x: 88, y: 675 },
-      { type: 'diamond', x: 225, y: 675 },
-      { type: 'gold_large', x: 362, y: 675 },
+      { type: 'gold_small', x: 64, y: 198 },
+      { type: 'gold_tiny', x: 142, y: 194 },
+      { type: 'diamond', x: 225, y: 196 },
+      { type: 'gold_tiny', x: 308, y: 194 },
+      { type: 'gold_small', x: 388, y: 198 },
+
+      { type: 'rock_small', x: 108, y: 248 },
+      { type: 'gold_tiny', x: 225, y: 246 },
+      { type: 'rock_small', x: 342, y: 248 },
+
+      // Mole Corridor 1 (y = 304)
+      { type: 'mole_diamond', x: 92, y: 304, minX: 46, maxX: 404, dir: 1, speed: 94 },
+
+      { type: 'gold_medium', x: 74, y: 374 },
+      { type: 'gold_small', x: 164, y: 372 },
+      { type: 'bag', x: 244, y: 374 },
+      { type: 'diamond', x: 318, y: 370 },
+      { type: 'gold_medium', x: 388, y: 378 },
+
+      // Mole Corridor 2 (y = 446)
+      { type: 'mole', x: 356, y: 446, minX: 46, maxX: 404, dir: -1, speed: 86 },
+
+      { type: 'rock_small', x: 74, y: 510 },
+      { type: 'diamond', x: 152, y: 506 },
+      { type: 'gold_medium', x: 230, y: 514 },
+      { type: 'diamond', x: 310, y: 506 },
+      { type: 'rock_small', x: 386, y: 510 },
+
+      // Mole Corridor 3 (y = 584)
+      { type: 'mole_diamond', x: 108, y: 584, minX: 46, maxX: 404, dir: 1, speed: 102 },
+
+      { type: 'gold_large', x: 84, y: 672 },
+      { type: 'gold_small', x: 174, y: 660 },
+      { type: 'diamond', x: 244, y: 662 },
+      { type: 'bag', x: 306, y: 664 },
+      { type: 'gold_large', x: 384, y: 678 },
     ],
   },
 
-  // Level 9: Boulder Fortress (Target +2435, Map ~6000)
+  // Level 9: Boulder Fortress (28 items)
   {
     name: '巨石藏宝阵',
     theme: 'crystal',
     items: [
-      { type: 'rock_small', x: 105, y: 255 },
-      { type: 'rock_small', x: 225, y: 255 },
-      { type: 'rock_small', x: 345, y: 255 },
-      { type: 'diamond', x: 165, y: 315 },
-      { type: 'diamond', x: 285, y: 315 },
-      { type: 'rock_large', x: 82, y: 385 },
-      { type: 'gold_medium', x: 225, y: 385 },
-      { type: 'rock_large', x: 368, y: 385 },
-      { type: 'tnt', x: 152, y: 465 },
-      { type: 'bag', x: 225, y: 465 },
-      { type: 'tnt', x: 298, y: 465 },
-      { type: 'gold_large', x: 85, y: 555 },
-      { type: 'diamond', x: 185, y: 555 },
-      { type: 'diamond', x: 268, y: 555 },
-      { type: 'gold_large', x: 368, y: 555 },
-      { type: 'gold_large', x: 145, y: 670 },
+      { type: 'rock_small', x: 64, y: 202 },
+      { type: 'gold_small', x: 142, y: 200 },
+      { type: 'rock_small', x: 225, y: 202 },
+      { type: 'gold_small', x: 308, y: 200 },
+      { type: 'rock_small', x: 386, y: 202 },
+
+      { type: 'diamond', x: 104, y: 266 },
+      { type: 'gold_medium', x: 186, y: 274 },
+      { type: 'gold_medium', x: 276, y: 274 },
+      { type: 'diamond', x: 358, y: 266 },
+
+      { type: 'rock_large', x: 76, y: 354 },
+      { type: 'gold_tiny', x: 152, y: 346 },
+      { type: 'bag', x: 225, y: 354 },
+      { type: 'gold_tiny', x: 298, y: 346 },
+      { type: 'rock_large', x: 374, y: 354 },
+
+      { type: 'gold_small', x: 66, y: 444 },
+      { type: 'tnt', x: 144, y: 446 },
+      { type: 'diamond', x: 225, y: 438 },
+      { type: 'tnt', x: 306, y: 446 },
+      { type: 'gold_small', x: 384, y: 444 },
+
+      { type: 'gold_large', x: 84, y: 544 },
+      { type: 'diamond', x: 174, y: 534 },
+      { type: 'rock_large', x: 242, y: 542 },
+      { type: 'diamond', x: 312, y: 534 },
+      { type: 'gold_large', x: 384, y: 548 },
+
+      // Deep Mole Corridor (y = 618)
       { type: 'mole_diamond', x: 240, y: 618, minX: 52, maxX: 398, dir: 1 },
-      { type: 'gold_large', x: 315, y: 675 },
-      { type: 'diamond', x: 225, y: 705 },
+
+      { type: 'gold_large', x: 112, y: 688 },
+      { type: 'diamond', x: 225, y: 688 },
+      { type: 'gold_large', x: 338, y: 688 },
     ],
   },
 
-  // Level 10: Golden Empire Finale (Target +2705, Map ~7200)
+  // Level 10: Golden Empire Finale (30 items!)
   {
     name: '黄金帝国深渊',
     theme: 'volcanic',
     items: [
-      { type: 'diamond', x: 88, y: 252 },
-      { type: 'gold_medium', x: 225, y: 248 },
-      { type: 'diamond', x: 362, y: 252 },
-      { type: 'mole_diamond', x: 110, y: 318, minX: 48, maxX: 402, dir: 1, speed: 96 },
-      { type: 'rock_small', x: 135, y: 385 },
+      { type: 'diamond', x: 58, y: 196 },
+      { type: 'gold_small', x: 132, y: 202 },
+      { type: 'gold_medium', x: 225, y: 206 },
+      { type: 'gold_small', x: 318, y: 202 },
+      { type: 'diamond', x: 392, y: 196 },
+
+      { type: 'gold_tiny', x: 94, y: 256 },
+      { type: 'rock_small', x: 170, y: 262 },
+      { type: 'rock_small', x: 280, y: 262 },
+      { type: 'gold_tiny', x: 356, y: 256 },
+
+      // Mole Corridor 1 (y = 318)
+      { type: 'mole_diamond', x: 110, y: 318, minX: 46, maxX: 404, dir: 1, speed: 96 },
+
+      { type: 'bag', x: 64, y: 388 },
+      { type: 'rock_small', x: 142, y: 386 },
       { type: 'tnt', x: 225, y: 388 },
-      { type: 'rock_small', x: 315, y: 385 },
-      { type: 'bag', x: 75, y: 455 },
-      { type: 'gold_large', x: 170, y: 472 },
-      { type: 'gold_large', x: 282, y: 472 },
-      { type: 'bag', x: 378, y: 455 },
-      { type: 'mole_diamond', x: 345, y: 545, minX: 48, maxX: 402, dir: -1, speed: 102 },
-      { type: 'diamond', x: 82, y: 612 },
-      { type: 'diamond', x: 225, y: 610 },
-      { type: 'diamond', x: 368, y: 612 },
-      { type: 'gold_large', x: 135, y: 682 },
-      { type: 'gold_large', x: 315, y: 682 },
-      { type: 'diamond', x: 225, y: 705 },
+      { type: 'rock_small', x: 308, y: 386 },
+      { type: 'bag', x: 386, y: 388 },
+
+      { type: 'diamond', x: 58, y: 468 },
+      { type: 'gold_large', x: 146, y: 472 },
+      { type: 'gold_small', x: 228, y: 464 },
+      { type: 'gold_large', x: 310, y: 472 },
+      { type: 'diamond', x: 394, y: 468 },
+
+      // Mole Corridor 2 (y = 548)
+      { type: 'mole_diamond', x: 345, y: 548, minX: 46, maxX: 404, dir: -1, speed: 102 },
+
+      { type: 'gold_small', x: 56, y: 618 },
+      { type: 'diamond', x: 122, y: 614 },
+      { type: 'gold_medium', x: 196, y: 622 },
+      { type: 'diamond', x: 270, y: 614 },
+      { type: 'gold_medium', x: 346, y: 622 },
+      { type: 'diamond', x: 408, y: 614 },
+
+      { type: 'gold_large', x: 112, y: 694 },
+      { type: 'bag', x: 225, y: 692 },
+      { type: 'gold_large', x: 338, y: 694 },
     ],
   },
 ];
 
 const ENDLESS_THEMES = [
   { name: '无尽钻石矿脉', theme: 'crystal', diamondBias: 1.4, moleBias: 1.0, tntCount: 2 },
-  { name: '深渊地鼠迷宫', theme: 'timber', diamondBias: 1.0, moleBias: 1.6, tntCount: 1 },
+  { name: '深渊地鼠迷宫', theme: 'timber', diamondBias: 1.0, moleBias: 1.5, tntCount: 1 },
   { name: '熔岩爆破矿层', theme: 'volcanic', diamondBias: 1.2, moleBias: 1.0, tntCount: 3 },
   { name: '传奇巨金宝库', theme: 'canyon', diamondBias: 1.1, moleBias: 1.1, tntCount: 2 },
 ];
 
-function isClearOfExisting(x, y, radius, placed, pad = 12) {
+function isClearOfExisting(x, y, radius, placed, pad = 7) {
   for (const item of placed) {
     const spec = ITEM_SPECS[item.type];
     const minDist = radius + spec.radius + pad;
@@ -330,16 +503,16 @@ function isClearOfExisting(x, y, radius, placed, pad = 12) {
 function generateEndlessLevel(level) {
   const rng = createMulberry32(level * 7919 + 1337);
   const profile = ENDLESS_THEMES[(level - 11) % ENDLESS_THEMES.length];
-  // Classic late-game mines pack high-value treasures (~$6,500-$8,000 base),
-  // requiring smart Diamond Polish & bankroll management as the original parabolic quota climbs.
-  const minTreasureValue = 6800;
+  // Classic late-game mines pack dense treasures (24-30 items, ~$7,500+ base)
+  const minTreasureValue = 7200;
+  const targetItemCount = 26 + (level % 4); // 26..29 items per endless mine
 
   const items = [];
   const moleYs = [];
 
   // 1. Place 2-3 clear horizontal mole corridors
   const moleCount = Math.min(3, Math.round(2 * profile.moleBias));
-  const candidateLanes = [310, 420, 535, 620];
+  const candidateLanes = [310, 435, 560];
   for (let m = 0; m < moleCount && candidateLanes.length > 0; m++) {
     const laneIdx = Math.floor(rng() * candidateLanes.length);
     const laneY = candidateLanes.splice(laneIdx, 1)[0];
@@ -357,16 +530,16 @@ function generateEndlessLevel(level) {
   }
 
   const overlapsMoleLane = (y, r) =>
-    moleYs.some((my) => Math.abs(y - my) < r + 24);
+    moleYs.some((my) => Math.abs(y - my) < r + 23);
 
-  const tryPlace = (type, minY = 225, maxY = 702) => {
+  const tryPlace = (type, minY = 192, maxY = 710) => {
     const spec = ITEM_SPECS[type];
-    const marginX = Math.max(42, spec.radius + 14);
-    for (let attempt = 0; attempt < 90; attempt++) {
+    const marginX = Math.max(38, spec.radius + 10);
+    for (let attempt = 0; attempt < 110; attempt++) {
       const x = Math.round(marginX + rng() * (WORLD.WIDTH - marginX * 2));
       const y = Math.round(minY + rng() * (maxY - minY));
       if (overlapsMoleLane(y, spec.radius)) continue;
-      if (!isClearOfExisting(x, y, spec.radius, items, 11)) continue;
+      if (!isClearOfExisting(x, y, spec.radius, items, 7)) continue;
       items.push({ type, x, y });
       return true;
     }
@@ -379,45 +552,58 @@ function generateEndlessLevel(level) {
     0
   );
 
-  const targetDiamonds = Math.min(7, Math.round(4 * profile.diamondBias));
+  const targetDiamonds = Math.min(7, Math.round(5 * profile.diamondBias));
   for (let i = 0; i < targetDiamonds; i++) {
-    if (tryPlace('diamond', 240, 705)) totalValue += ITEM_SPECS.diamond.value;
+    if (tryPlace('diamond', 196, 708)) totalValue += ITEM_SPECS.diamond.value;
   }
 
-  // Place mystery bags
-  for (let i = 0; i < 2; i++) {
-    if (tryPlace('bag', 250, 660)) totalValue += 300;
+  for (let i = 0; i < 3; i++) {
+    if (tryPlace('bag', 200, 680)) totalValue += 300;
   }
 
-  // Fill with large/medium gold until treasure threshold is comfortably met
   let guard = 0;
-  while (totalValue < minTreasureValue && guard < 30) {
+  while (totalValue < minTreasureValue && guard < 28) {
     guard++;
     const roll = rng();
     const type =
-      roll < 0.42
+      roll < 0.36
         ? 'gold_large'
-        : roll < 0.72
+        : roll < 0.62
           ? 'diamond'
-          : roll < 0.9
+          : roll < 0.84
             ? 'gold_medium'
             : 'gold_small';
-    const minY = type === 'gold_large' ? 400 : 230;
-    if (tryPlace(type, minY, 700)) {
+    const minY = type === 'gold_large' ? 420 : 196;
+    if (tryPlace(type, minY, 706)) {
       totalValue += ITEM_SPECS[type].value;
     }
   }
 
   // 3. Add TNT barrels & obstacle rocks for classic Gold Miner tension
   for (let i = 0; i < profile.tntCount; i++) {
-    tryPlace('tnt', 280, 590);
+    tryPlace('tnt', 260, 595);
   }
   const rockCount = 4 + (level % 3);
   for (let i = 0; i < rockCount; i++) {
-    tryPlace(i % 2 === 0 ? 'rock_small' : 'rock_large', 240, 620);
+    tryPlace(i % 2 === 0 ? 'rock_small' : 'rock_large', 200, 625);
   }
-  if (rng() < 0.65) {
-    tryPlace('skull', 230, 360);
+
+  // 4. Fill remaining slots with rich shallow/mid gold nuggets & occasional bones/skulls
+  let fillGuard = 0;
+  while (items.length < targetItemCount && fillGuard < 50) {
+    fillGuard++;
+    const roll = rng();
+    const type =
+      roll < 0.34
+        ? 'gold_tiny'
+        : roll < 0.64
+          ? 'gold_small'
+          : roll < 0.82
+            ? 'gold_medium'
+            : roll < 0.92
+              ? 'rock_small'
+              : 'skull';
+    tryPlace(type, 192, 708);
   }
 
   return {

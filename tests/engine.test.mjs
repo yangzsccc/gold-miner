@@ -87,11 +87,11 @@ test('segmentCircleHit detects fast swept hits without tunneling', () => {
   assert.equal(miss, null);
 });
 
-test('all handcrafted (1-10) and endless (11-20) levels are reachable, non-overlapping, and winnable', () => {
+test('all handcrafted (1-10) and endless (11-20) levels are dense, reachable, non-overlapping, and winnable', () => {
   for (let lv = 1; lv <= 20; lv++) {
     const def = buildLevel(lv);
     assert.equal(def.level, lv);
-    assert.ok(def.items.length >= 10, `Level ${lv} should have rich items`);
+    assert.ok(def.items.length >= 22, `Level ${lv} should be richly packed (got ${def.items.length})`);
 
     for (const item of def.items) {
       const dx = item.x - WORLD.WINCH_X;
@@ -114,6 +114,7 @@ test('all handcrafted (1-10) and endless (11-20) levels are reachable, non-overl
     }
 
     const staticItems = def.items.filter((it) => it.moveSpeed === 0);
+    const movers = def.items.filter((it) => it.moveSpeed > 0);
     for (let i = 0; i < staticItems.length; i++) {
       for (let j = i + 1; j < staticItems.length; j++) {
         const a = staticItems[i];
@@ -123,6 +124,14 @@ test('all handcrafted (1-10) and endless (11-20) levels are reachable, non-overl
         assert.ok(
           dist >= minDist,
           `Level ${lv} overlap between ${a.id}(${a.type}) and ${b.id}(${b.type}): dist=${dist.toFixed(1)} < ${minDist}`
+        );
+      }
+      // Verify static items never block a mole's horizontal corridor
+      for (const m of movers) {
+        const dy = Math.abs(staticItems[i].y - m.y);
+        assert.ok(
+          dy >= staticItems[i].radius + m.radius + 2,
+          `Level ${lv} static ${staticItems[i].id}(${staticItems[i].type}) at y=${staticItems[i].y} intrudes on mole lane y=${m.y}`
         );
       }
     }
