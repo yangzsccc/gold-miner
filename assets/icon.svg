@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7C55F"/>
+      <stop offset="52%" stop-color="#DE7B32"/>
+      <stop offset="53%" stop-color="#7B401E"/>
+      <stop offset="100%" stop-color="#3B1B0B"/>
+    </linearGradient>
+    <radialGradient id="goldGrad" cx="35%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="28%" stop-color="#FDE047"/>
+      <stop offset="68%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </radialGradient>
+    <linearGradient id="woodBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9A592A"/>
+      <stop offset="100%" stop-color="#4A230D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed square background (prevents iOS black corner artifacts when squircle-masked) -->
+  <rect width="512" height="512" fill="url(#bgSky)"/>
+
+  <!-- Warm sun halo -->
+  <circle cx="256" cy="230" r="170" fill="#FEF08A" opacity="0.22"/>
+
+  <!-- Wooden surface deck beam -->
+  <rect x="0" y="250" width="512" height="28" fill="#7D441E" stroke="#2B1508" stroke-width="8"/>
+
+  <!-- Winch rope coming from top -->
+  <line x1="256" y1="40" x2="256" y2="232" stroke="#2B1508" stroke-width="20" stroke-linecap="round"/>
+  <line x1="256" y1="40" x2="256" y2="232" stroke="#E7D8C3" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- Big faceted classic gold nugget -->
+  <path d="M150 322 L182 260 L264 246 L340 272 L370 334 L344 402 L262 426 L176 404 L138 358 Z"
+        fill="url(#goldGrad)" stroke="#2B1508" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Gold bright shine facet -->
+  <ellipse cx="224" cy="304" rx="48" ry="26" transform="rotate(-22 224 304)" fill="#FFFBEB" opacity="0.65"/>
+  <!-- Gold depth crease -->
+  <path d="M214 374 L300 350" stroke="#92400E" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Grapple Claw gripping nugget -->
+  <g transform="translate(256, 224)" stroke="#2B1508" stroke-width="12" stroke-linejoin="round">
+    <!-- Left prong -->
+    <path d="M-8 6 L-82 54 L-60 116 L-34 94 L-50 62 L2 24 Z" fill="#94A3B8"/>
+    <!-- Right prong -->
+    <path d="M8 6 L82 54 L60 116 L34 94 L50 62 L-2 24 Z" fill="#CBD5E1"/>
+    <!-- Hub -->
+    <circle cx="0" cy="0" r="24" fill="#64748B"/>
+    <circle cx="0" cy="0" r="10" fill="#FACC15" stroke="none"/>
+  </g>
+
+  <!-- Sparkling cyan mini diamond accent -->
+  <g transform="translate(388, 174) rotate(12)">
+    <polygon points="0,-36 30,-8 0,34 -30,-8" fill="#38BDF8" stroke="#2B1508" stroke-width="9" stroke-linejoin="round"/>
+    <polygon points="0,-36 16,-8 -16,-8" fill="#F0F9FF" opacity="0.8"/>
+  </g>
+
+  <!-- Crisp star glints -->
+  <path d="M138 164 L148 188 L172 198 L148 208 L138 232 L128 208 L104 198 L128 188 Z" fill="#FFFFFF"/>
+  <path d="M366 392 L373 408 L389 415 L373 422 L366 438 L359 422 L343 415 L359 408 Z" fill="#FEF08A"/>
+
+  <!-- Subtle wooden inner frame (stays cleanly inside iOS squircle safe zone) -->
+  <rect x="8" y="8" width="496" height="496" rx="16" fill="none" stroke="url(#woodBorder)" stroke-width="24"/>
+  <rect x="18" y="18" width="476" height="476" rx="10" fill="none" stroke="#2B1508" stroke-width="8"/>
+</svg>

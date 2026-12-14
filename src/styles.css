@@ -1,0 +1,910 @@
+/* Classic Cartoon Gold Miner — Portrait iOS PWA Theme */
+
+:root {
+  --ink: #2b1508;
+  --wood-dark: #3d1c0a;
+  --wood-mid: #6a3618;
+  --wood-light: #935126;
+  --brass: #d4943a;
+  --gold-bright: #fde047;
+  --gold-mid: #f59e0b;
+  --gold-deep: #b45309;
+  --parchment: #fdf3df;
+  --parchment-edge: #e7cfa3;
+  --cream: #fff8e7;
+  --danger: #dc2626;
+  --emerald-bg: #15803d;
+  --emerald-text: #dcfce7;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: #34180b;
+  color: var(--cream);
+  font-family:
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "SF Pro Rounded",
+    "Arial Rounded MT Bold",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  background: #34180b;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+}
+
+/* ==================== Top Wooden HUD Bar ==================== */
+
+.hud-bar {
+  flex: 0 0 auto;
+  padding: calc(var(--safe-top) + 6px) 10px 7px;
+  background: linear-gradient(180deg, #7c421e 0%, #5a2c12 58%, #421f0b 100%);
+  border-bottom: 3px solid var(--ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 160, 0.24),
+    0 3px 10px rgba(20, 8, 2, 0.45);
+  z-index: 10;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hud-row-main {
+  min-height: 44px;
+}
+
+.hud-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(34, 14, 5, 0.46);
+  border: 1.5px solid rgba(212, 148, 58, 0.52);
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.hud-stat.goal-reached {
+  background: rgba(21, 128, 61, 0.48);
+  border-color: #4ade80;
+}
+
+.hud-stat.time-warn {
+  background: rgba(180, 83, 9, 0.58);
+  border-color: #fbbf24;
+}
+
+.hud-stat.time-urgent {
+  background: rgba(185, 28, 28, 0.65);
+  border-color: #fca5a5;
+  animation: urgentPulse 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes urgentPulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+.hud-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+
+.hud-stat-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.12;
+  min-width: 0;
+}
+
+.hud-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #f4d39c;
+  white-space: nowrap;
+}
+
+.hud-value {
+  font-size: 15px;
+  font-weight: 900;
+  color: #fffbeb;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-score .hud-value {
+  color: var(--gold-bright);
+}
+
+.hud-stat.goal-reached .hud-value {
+  color: #bbf7d0;
+}
+
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(180deg, #9a5728 0%, #6d3716 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 180, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.93);
+}
+
+.icon-btn:focus-visible,
+.btn-wood:focus-visible,
+.shop-buy-btn:focus-visible,
+.dynamite-fab:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.ctrl-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hud-row-sub {
+  margin-top: 5px;
+  min-height: 22px;
+  gap: 8px;
+}
+
+.stage-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fce2b6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.buff-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.buff-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.buff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 4px;
+  border-radius: 999px;
+  background: rgba(34, 14, 5, 0.56);
+  border: 1.5px solid rgba(250, 204, 21, 0.5);
+  font-size: 11px;
+  font-weight: 800;
+  color: #fef3c7;
+  white-space: nowrap;
+}
+
+.buff-pill.buff-active {
+  background: rgba(217, 119, 6, 0.45);
+  border-color: var(--gold-bright);
+}
+
+.buff-pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ==================== Canvas Stage & Dynamite Button ==================== */
+
+.stage-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.dynamite-fab {
+  position: absolute;
+  right: 16px;
+  bottom: calc(var(--safe-bottom) + 18px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  color: #fffbeb;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 220, 180, 0.45);
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 12;
+  animation: fabPop 0.22s cubic-bezier(0.22, 1, 0.36, 1), fabGlow 1.1s ease-in-out infinite alternate;
+}
+
+.dynamite-fab:active {
+  transform: scale(0.93);
+}
+
+@keyframes fabPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fabGlow {
+  from {
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, 0.45),
+      0 0 0 0 rgba(253, 224, 71, 0.55);
+  }
+  to {
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.5),
+      0 0 0 8px rgba(253, 224, 71, 0);
+  }
+}
+
+.fab-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.fab-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.05;
+}
+
+.fab-text strong {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.fab-text small {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fde047;
+}
+
+.tap-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 22px);
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(43, 21, 8, 0.78);
+  border: 2px solid rgba(253, 224, 71, 0.65);
+  color: #fff8e7;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 8;
+}
+
+/* ==================== Overlays & Wooden Modals ==================== */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(var(--safe-top) + 16px) 18px calc(var(--safe-bottom) + 18px);
+  background: rgba(24, 10, 4, 0.64);
+  z-index: 20;
+}
+
+.overlay-title {
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 35%, rgba(45, 20, 8, 0.42), rgba(20, 8, 3, 0.78));
+}
+
+.title-card,
+.wood-modal {
+  width: 100%;
+  max-width: 356px;
+  padding: 20px 18px;
+  border-radius: 18px;
+  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #7f441f 0%, #5a2c12 100%);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 226, 170, 0.3);
+  text-align: center;
+}
+
+.title-plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-emblem {
+  width: 82px;
+  height: 82px;
+  border-radius: 20px;
+  border: 3px solid var(--ink);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+  margin-bottom: 10px;
+}
+
+.title-plaque h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--gold-bright);
+  text-shadow:
+    0 3px 0 var(--ink),
+    0 -1px 0 var(--ink),
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink);
+}
+
+.title-sub {
+  margin: 6px 0 0;
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(34, 14, 5, 0.52);
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  font-size: 12px;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.record-bar {
+  margin-top: 14px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(34, 14, 5, 0.45);
+  border: 1.5px solid rgba(212, 148, 58, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 13px;
+  color: #f4d39c;
+}
+
+.record-bar strong {
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-divider {
+  width: 1.5px;
+  height: 14px;
+  background: rgba(212, 148, 58, 0.45);
+}
+
+.title-actions,
+.modal-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini-rules {
+  margin: 16px 0 0;
+  padding: 12px 14px 12px 26px;
+  border-radius: 12px;
+  background: var(--parchment);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.mini-rules li + li {
+  margin-top: 4px;
+}
+
+/* ==================== Tactile Wood & Gold Buttons ==================== */
+
+.btn-wood {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 18px;
+  border-radius: 14px;
+  border: 3px solid var(--ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.btn-wood:active {
+  transform: translateY(2px) scale(0.985);
+}
+
+.btn-primary,
+.btn-gold {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 62%, #d97706 100%);
+  color: var(--ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 5px 12px rgba(0, 0, 0, 0.35);
+}
+
+.btn-secondary {
+  background: linear-gradient(180deg, #b86c35 0%, #8a4a1f 100%);
+  color: #fffbeb;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 175, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.32);
+}
+
+.btn-ghost {
+  background: rgba(34, 14, 5, 0.55);
+  color: #fde68a;
+  border-color: rgba(212, 148, 58, 0.65);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* ==================== iOS Add-to-Home-Screen Tip ==================== */
+
+.ios-install-tip {
+  width: 100%;
+  max-width: 356px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--parchment);
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+}
+
+.ios-tip-body strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.ios-tip-body p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5c3218;
+}
+
+.ios-tip-close {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  background: #e7cfa3;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ==================== Level Clear / Pause / Game Over ==================== */
+
+.wood-modal h2 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.clear-badge,
+.new-record-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.clear-badge {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.new-record-tag {
+  background: #fde047;
+  color: var(--ink);
+}
+
+.clear-summary,
+.modal-desc {
+  margin: 10px 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.clear-summary strong {
+  color: var(--gold-bright);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clear-sep {
+  margin: 0 4px;
+  opacity: 0.65;
+}
+
+.go-stats {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--parchment);
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.go-stats dt {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7c4420;
+}
+
+.go-stats dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== Classic Between-Level Shop ==================== */
+
+.overlay-shop {
+  padding: 0;
+  background: #3b1c0b;
+  justify-content: stretch;
+}
+
+.shop-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #693517 0%, #48220d 100%);
+}
+
+.shop-header {
+  flex: 0 0 auto;
+  padding: calc(var(--safe-top) + 12px) 14px 12px;
+  background: linear-gradient(180deg, #874921 0%, #633114 100%);
+  border-bottom: 3px solid var(--ink);
+}
+
+.shop-keeper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.keeper-avatar {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+}
+
+.keeper-bubble {
+  flex: 1 1 auto;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--parchment);
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+}
+
+.keeper-bubble h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  color: #7c2d12;
+}
+
+.keeper-bubble p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #3f1f0c;
+}
+
+.shop-wallet {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(34, 14, 5, 0.52);
+  border: 1.5px solid rgba(212, 148, 58, 0.55);
+}
+
+.wallet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wallet-pill strong {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fde68a;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shop-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--parchment);
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+  box-shadow: 0 4px 10px rgba(20, 8, 2, 0.35);
+}
+
+.shop-card.is-sold {
+  background: #e9d9bd;
+  opacity: 0.85;
+}
+
+.shop-item-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f5e2bf;
+  border: 2px solid #b5834b;
+}
+
+.shop-item-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.shop-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.shop-item-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.shop-item-price {
+  font-size: 15px;
+  font-weight: 900;
+  color: #b45309;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-item-desc {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #5a3118;
+}
+
+.shop-buy-btn {
+  flex: 0 0 auto;
+  min-width: 72px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  color: #052e16;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.shop-buy-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.shop-buy-btn:disabled {
+  background: #d6c5a8;
+  color: #6b543b;
+  border-color: #8c7052;
+  cursor: not-allowed;
+}
+
+.shop-buy-btn.sold-btn {
+  background: #86efac;
+  color: #14532d;
+  border-color: #166534;
+}
+
+.shop-footer {
+  flex: 0 0 auto;
+  padding: 10px 14px calc(var(--safe-bottom) + 12px);
+  background: rgba(34, 14, 5, 0.72);
+  border-top: 2.5px solid var(--ink);
+}
+
+@media (max-height: 700px) {
+  .title-card {
+    padding: 15px 15px;
+  }
+  .title-emblem {
+    width: 66px;
+    height: 66px;
+    margin-bottom: 6px;
+  }
+  .title-plaque h1 {
+    font-size: 28px;
+  }
+  .mini-rules {
+    margin-top: 12px;
+    padding: 9px 12px 9px 22px;
+    font-size: 12px;
+  }
+  .btn-wood {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hud-value {
+    font-size: 13.5px;
+  }
+  .hud-icon {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
