@@ -19,13 +19,13 @@ function randInt(rng, min, max) {
 }
 
 function roundToFive(n) {
-  return Math.max(25, Math.round(n / 5) * 5);
+  return Math.max(15, Math.round(n / 5) * 5);
 }
 
 /**
  * Generates classic Gold Miner shop inventory before entering `nextLevel`.
- * Takes hints from `nextLevelItems` so useful items (e.g., Diamond Polish when
- * diamonds exist next level) show up authentically without wasting a slot.
+ * Mirrors original Flash wide price variance (bargain dynamite rolls vs pricey rounds)
+ * and stocks contextual upgrades matching the upcoming mine.
  */
 export function generateShopOffer(nextLevel, nextLevelItems = [], rng = Math.random) {
   const hasDiamonds = nextLevelItems.some(
@@ -36,22 +36,20 @@ export function generateShopOffer(nextLevel, nextLevelItems = [], rng = Math.ran
     (it) => it.type === 'rock_small' || it.type === 'rock_large'
   );
 
-  // Price multiplier scales smoothly with level, capped so items stay worth buying
-  const scale = Math.min(1.35, 0.72 + nextLevel * 0.065);
+  // Subtle level multiplier while preserving wide classic random price swings
+  const scale = Math.min(1.22, 0.85 + nextLevel * 0.032);
 
   const candidates = [];
 
-  // Dynamite almost always stocked (classic lifesaver)
-  if (rng() < 0.92) {
+  // Always offer Dynamite on the first shop visit (Level 1 -> 2), then 90% chance
+  if (nextLevel === 2 || rng() < 0.9) {
     candidates.push('dynamite');
   }
 
-  // Strength drink very frequently available
   if (rng() < 0.85) {
     candidates.push('strength');
   }
 
-  // Contextual classic items
   if (hasBags && rng() < 0.8) {
     candidates.push('clover');
   }
@@ -62,7 +60,6 @@ export function generateShopOffer(nextLevel, nextLevelItems = [], rng = Math.ran
     candidates.push('diamond_polish');
   }
 
-  // Ensure at least 3 items in shop so the counter never feels bare
   const fallbackOrder = ['dynamite', 'strength', 'clover', 'rock_book', 'diamond_polish'];
   for (const id of fallbackOrder) {
     if (candidates.length >= 3) break;
@@ -74,7 +71,13 @@ export function generateShopOffer(nextLevel, nextLevelItems = [], rng = Math.ran
 
   return candidates.map((id) => {
     const spec = SHOP_ITEMS[id];
-    const rawPrice = randInt(rng, spec.minPrice, spec.maxPrice) * scale;
+    let rawPrice;
+    // Authentic classic bargain chance on dynamite ($15-$60), like the original shop
+    if (id === 'dynamite' && rng() < 0.35) {
+      rawPrice = randInt(rng, 15, 60);
+    } else {
+      rawPrice = randInt(rng, spec.minPrice, spec.maxPrice) * scale;
+    }
     return {
       ...spec,
       price: roundToFive(rawPrice),

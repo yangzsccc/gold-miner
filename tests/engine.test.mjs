@@ -129,22 +129,41 @@ test('all handcrafted (1-10) and endless (11-20) levels are reachable, non-overl
 
     const estValue = estimateLevelValue(def.items);
     const delta = getLevelGoalDelta(lv);
-    assert.ok(
-      estValue >= delta * 1.9,
-      `Level ${lv} estValue ${estValue} too tight for delta ${delta}`
-    );
+    if (lv <= 10) {
+      assert.ok(
+        estValue >= delta * 1.9,
+        `Level ${lv} estValue ${estValue} too tight for delta ${delta}`
+      );
+    } else {
+      assert.ok(
+        estValue >= 6000,
+        `Endless Level ${lv} estValue ${estValue} should pack rich late-game treasures`
+      );
+    }
   }
 });
 
-test('classic goal progression is strictly increasing', () => {
+test('classic goal progression matches authentic 2003 parabolic formula (+270/level)', () => {
+  const expected = [650, 1195, 2010, 3095, 4450, 6075, 7970, 10135, 12570, 15275, 18250, 21495];
+  expected.forEach((goal, i) => {
+    assert.equal(getGoalForLevel(i + 1), goal, `Level ${i + 1} goal mismatch`);
+  });
   let prev = 0;
   for (let lv = 1; lv <= 25; lv++) {
     const goal = getGoalForLevel(lv);
     assert.ok(goal > prev, `Goal must increase at level ${lv}`);
     prev = goal;
   }
-  assert.equal(getGoalForLevel(1), 650);
-  assert.equal(getGoalForLevel(2), 1195);
+});
+
+test('mystery bags roll randomized light, medium, and heavy weights like original', () => {
+  const lightBag = buildLevel(1, () => 0.05).items.find((it) => it.type === 'bag');
+  const medBag = buildLevel(1, () => 0.5).items.find((it) => it.type === 'bag');
+  const heavyBag = buildLevel(1, () => 0.95).items.find((it) => it.type === 'bag');
+  assert.equal(lightBag.weightTier, 'light');
+  assert.equal(medBag.weightTier, 'medium');
+  assert.equal(heavyBag.weightTier, 'very_heavy');
+  assert.ok(lightBag.pullSpeed > medBag.pullSpeed && medBag.pullSpeed > heavyBag.pullSpeed);
 });
 
 test('hook grabs gold, reels it in, awards score, and respects Strength Drink speed boost', () => {
@@ -154,6 +173,7 @@ test('hook grabs gold, reels it in, awards score, and respects Strength Drink sp
     onEvent: (e) => events.push(e),
   });
   engine.startNewGame();
+  assert.equal(engine.dynamite, 0, 'Original Gold Miner starts Level 1 with 0 dynamite');
   engine.items = [
     {
       id: 'test_gold',
@@ -165,7 +185,7 @@ test('hook grabs gold, reels it in, awards score, and respects Strength Drink sp
       radius: 38,
       hitRadius: 37,
       value: 500,
-      pullSpeed: 108,
+      pullSpeed: 72,
       weightTier: 'very_heavy',
       moveSpeed: 0,
       minX: WORLD.WINCH_X,
@@ -204,10 +224,10 @@ test('hook grabs gold, reels it in, awards score, and respects Strength Drink sp
   const normalPull = engine.getPullSpeed(engine.items[0]);
   engine.buffs.strength = true;
   const strongPull = engine.getPullSpeed(engine.items[0]);
-  assert.ok(strongPull >= normalPull * 1.9);
+  assert.ok(strongPull >= 245 && strongPull >= normalPull * 2.25);
   engine.buffs.strength = false;
 
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 600; i++) {
     engine.step(0.02);
     if (engine.score >= 500) break;
   }
@@ -290,6 +310,7 @@ test('dynamite destroys caught heavy rock and returns claw empty quickly', () =>
 test('TNT barrel triggers chain reaction and destroys nearby items', () => {
   const engine = new GoldMinerEngine();
   engine.startNewGame();
+  assert.equal(engine.dynamite, 0, 'Original Gold Miner starts Level 1 with 0 dynamite');
   engine.items = [
     {
       id: 'tnt1',
@@ -390,7 +411,7 @@ test('TNT barrel triggers chain reaction and destroys nearby items', () => {
   assert.equal(engine.items[3].removed, false);
 });
 
-test('moles patrol back and forth within corridor bounds, and all-clear bonus awards early win', () => {
+test('moles patrol back and forth within corridor bounds, and all-clear finishes level without extra cash', () => {
   const engine = new GoldMinerEngine({ rng: () => 0.9 });
   engine.startLevel(3);
   const mole = engine.items.find((it) => it.type === 'mole');
@@ -400,14 +421,14 @@ test('moles patrol back and forth within corridor bounds, and all-clear bonus aw
   assert.notEqual(mole.x, startX);
   assert.ok(mole.x >= mole.minX && mole.x <= mole.maxX);
 
-  // Clear all collectible items with score >= goal -> early all-clear bonus
+  // Clear all collectible items with score >= goal -> ends level early without artificial bonus
   engine.score = engine.goal;
   for (const it of engine.items) {
     if (it.type !== 'tnt') it.removed = true;
   }
   engine.step(0.016);
   assert.equal(engine.mode, 'level_clear');
-  assert.equal(engine.score, engine.goal + PHYSICS.ALL_CLEAR_BONUS);
+  assert.equal(engine.score, engine.goal);
 });
 
 test('shop offers contextual items, deducts score, applies buffs, and boosts rock/diamond values', () => {

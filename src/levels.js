@@ -17,12 +17,29 @@ function createMulberry32(seed) {
   };
 }
 
-function makeEntity(id, raw, seedIndex) {
+const BAG_WEIGHT_PROFILES = [
+  { pullSpeed: 380, weightTier: 'light' },
+  { pullSpeed: 195, weightTier: 'medium' },
+  { pullSpeed: 78, weightTier: 'very_heavy' },
+];
+
+function makeEntity(id, raw, seedIndex, rng) {
   const spec = ITEM_SPECS[raw.type];
   if (!spec) {
     throw new Error(`Unknown item type: ${raw.type}`);
   }
   const isMover = spec.moveSpeed > 0;
+  let pullSpeed = spec.pullSpeed;
+  let weightTier = spec.weightTier;
+
+  // Classic mystery bags have randomized hidden weight (light / medium / heavy)
+  if (raw.type === 'bag') {
+    const pick = Math.floor((rng ? rng() : (seedIndex % 3) / 3) * BAG_WEIGHT_PROFILES.length);
+    const profile = BAG_WEIGHT_PROFILES[Math.min(BAG_WEIGHT_PROFILES.length - 1, pick)];
+    pullSpeed = profile.pullSpeed;
+    weightTier = profile.weightTier;
+  }
+
   return {
     id,
     type: raw.type,
@@ -33,8 +50,8 @@ function makeEntity(id, raw, seedIndex) {
     radius: spec.radius,
     hitRadius: spec.hitRadius,
     value: spec.value,
-    pullSpeed: spec.pullSpeed,
-    weightTier: spec.weightTier,
+    pullSpeed,
+    weightTier,
     moveSpeed: isMover ? (raw.speed ?? spec.moveSpeed) : 0,
     minX: isMover ? (raw.minX ?? 42) : raw.x,
     maxX: isMover ? (raw.maxX ?? WORLD.WIDTH - 42) : raw.x,
@@ -313,8 +330,9 @@ function isClearOfExisting(x, y, radius, placed, pad = 12) {
 function generateEndlessLevel(level) {
   const rng = createMulberry32(level * 7919 + 1337);
   const profile = ENDLESS_THEMES[(level - 11) % ENDLESS_THEMES.length];
-  const delta = getLevelGoalDelta(level);
-  const minTreasureValue = Math.ceil(delta * 2.25);
+  // Classic late-game mines pack high-value treasures (~$6,500-$8,000 base),
+  // requiring smart Diamond Polish & bankroll management as the original parabolic quota climbs.
+  const minTreasureValue = 6800;
 
   const items = [];
   const moleYs = [];
@@ -409,7 +427,7 @@ function generateEndlessLevel(level) {
   };
 }
 
-export function buildLevel(level) {
+export function buildLevel(level, rng) {
   const lv = Math.max(1, Math.floor(level));
   const rawDef =
     lv <= HANDCRAFTED_LEVELS.length
@@ -417,7 +435,7 @@ export function buildLevel(level) {
       : generateEndlessLevel(lv);
 
   const entities = rawDef.items.map((item, idx) =>
-    makeEntity(`lv${lv}_item${idx}`, item, lv * 31 + idx)
+    makeEntity(`lv${lv}_item${idx}`, item, lv * 31 + idx, rng)
   );
 
   return {

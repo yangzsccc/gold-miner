@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gold-miner-classic-v1';
+const CACHE_NAME = 'gold-miner-classic-v2';
 
 const PRECACHE_URLS = [
   './',

@@ -111,7 +111,7 @@ export class GoldMinerEngine {
 
   startNewGame() {
     this.score = 0;
-    this.dynamite = 1; // Friendly starter dynamite like classic mobile editions!
+    this.dynamite = 0; // Authentic 2003 original: start Level 1 with 0 dynamite
     this.buffs = createEmptyBuffs();
     this.shopOffer = [];
     this.startLevel(1);
@@ -136,7 +136,7 @@ export class GoldMinerEngine {
   }
 
   startLevel(levelNumber) {
-    const def = buildLevel(levelNumber);
+    const def = buildLevel(levelNumber, this.rng);
     this.level = def.level;
     this.levelName = def.name;
     this.theme = def.theme;
@@ -309,6 +309,7 @@ export class GoldMinerEngine {
     this._updateHook(dt);
 
     // Early clear check if all grab-worthy items are gone and claw returned
+    // (Matches original: ends stage immediately without extra bonus cash)
     if (!this.allClearTriggered && this.hook.state === 'swinging') {
       const remainingCollectibles = this.items.filter(
         (it) => !it.removed && it.type !== 'tnt'
@@ -316,16 +317,14 @@ export class GoldMinerEngine {
       if (remainingCollectibles.length === 0) {
         this.allClearTriggered = true;
         if (this.score >= this.goal) {
-          this.score += PHYSICS.ALL_CLEAR_BONUS;
           this._spawnFloatingText(
             WORLD.WINCH_X,
             WORLD.GROUND_Y + 46,
-            `清空矿坑 +$${PHYSICS.ALL_CLEAR_BONUS}!`,
+            '矿坑清空！',
             '#FDE047',
             22
           );
-          this._spawnGoldBurst(WORLD.WINCH_X, WORLD.WINCH_Y + 10, 22);
-          this._emit('score_collect', { amount: PHYSICS.ALL_CLEAR_BONUS, tier: 'big' });
+          this._spawnGoldBurst(WORLD.WINCH_X, WORLD.WINCH_Y + 10, 20);
         }
         this._finishLevel();
       }
