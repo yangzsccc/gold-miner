@@ -130,7 +130,7 @@ export const ITEM_SPECS = {
   },
   mole: {
     type: 'mole',
-    label: '淘气地鼠',
+    label: '布偶猫主子',
     category: 'mole',
     value: 2,
     radius: 18,
@@ -141,7 +141,7 @@ export const ITEM_SPECS = {
   },
   mole_diamond: {
     type: 'mole_diamond',
-    label: '叼钻地鼠',
+    label: '叼钻卷毛狗',
     category: 'mole_diamond',
     value: 602,
     radius: 19,
@@ -213,7 +213,7 @@ export const SHOP_ITEMS = {
     id: 'diamond_polish',
     name: '优质钻石水',
     shortLabel: '钻石水',
-    description: '下一关钻石和叼钻地鼠的钻石价值提升 50%（$600 → $900）！',
+    description: '下一关钻石和卷毛狗子叼的钻石价值提升 50%（$600 → $900）！',
     minPrice: 200,
     maxPrice: 460,
     persistent: false,

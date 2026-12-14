@@ -48,6 +48,7 @@ function createInstrumentedCanvasMock(width = 390, height = 740) {
     moveTo(...a) { assertFiniteArgs('moveTo', a); },
     lineTo(...a) { assertFiniteArgs('lineTo', a); },
     quadraticCurveTo(...a) { assertFiniteArgs('quadraticCurveTo', a); },
+    bezierCurveTo(...a) { assertFiniteArgs('bezierCurveTo', a); },
     arc(...a) { assertFiniteArgs('arc', a); },
     arcTo(...a) { assertFiniteArgs('arcTo', a); },
     ellipse(...a) { assertFiniteArgs('ellipse', a); },
@@ -492,12 +493,17 @@ test('renderer draws every item type, theme, miner mood, and FX with balanced sa
     removed: false,
   }));
 
-  // Trigger explosion, gold burst, sparkles, sweat, and floating text
+  // Trigger explosion, gold burst, sparkles, hearts, sweat, floating text, and surface pet pokes
   engine._spawnExplosion(200, 420, 110);
   engine._spawnGoldBurst(225, 130, 14);
   engine._spawnSparkles(150, 320, '#67E8F9', 10);
+  engine._spawnHearts(225, 90, 6);
   engine._spawnSweatDrop();
-  engine._spawnFloatingText(225, 110, '+$600', '#FDE047', 24);
+  engine._spawnFloatingText(225, 110, '狗子私房钻 +$602', '#67E8F9', 23);
+  assert.equal(engine.pokeSurface(122, 94), true, 'poking surface puppy triggers bubble');
+  assert.equal(engine.pokeSurface(338, 95), true, 'poking surface Ragdoll cat triggers bubble');
+  assert.equal(engine.pokeSurface(225, 68), true, 'poking boyfriend miner triggers bubble');
+  assert.equal(engine.pokeSurface(225, 360), false, 'minefield tap never triggers surface poke');
 
   const themes = ['canyon', 'timber', 'crystal', 'volcanic'];
   const moods = ['idle', 'shooting', 'pulling_light', 'pulling_heavy', 'throwing', 'celebrate', 'shocked'];
@@ -562,6 +568,9 @@ test('SoundManager handles every engine audio event cleanly', () => {
     { type: 'timer_tick', secondsLeft: 3 },
     { type: 'level_pass' },
     { type: 'level_fail' },
+    { type: 'pet_puppy' },
+    { type: 'pet_cat' },
+    { type: 'pet_miner' },
   ];
   for (const e of events) {
     assert.doesNotThrow(() => sm.playEvent(e));

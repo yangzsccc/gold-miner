@@ -415,13 +415,85 @@ body {
   align-items: center;
 }
 
-.title-emblem {
-  width: 82px;
-  height: 82px;
-  border-radius: 20px;
-  border: 3px solid var(--ink);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+.polaroid-frame {
+  margin: 0 auto;
+  padding: 6px 6px 8px;
+  border-radius: 14px;
+  background: #fffdf7;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 8px 18px rgba(20, 8, 2, 0.42);
+  color: var(--ink);
+}
+
+.polaroid-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1.5px solid #d9bf94;
+}
+
+.title-polaroid {
+  width: 132px;
   margin-bottom: 10px;
+  transform: rotate(-1.5deg);
+}
+
+.polaroid-tag {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #be123c;
+  letter-spacing: 0.02em;
+}
+
+.clear-polaroid {
+  width: 176px;
+  margin: 10px auto 6px;
+  transform: rotate(1.2deg);
+}
+
+.go-polaroid {
+  width: 142px;
+  margin: 8px auto 8px;
+  transform: rotate(-1.2deg);
+}
+
+.polaroid-frame figcaption {
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #5c2810;
+}
+
+.keeper-photo {
+  border-radius: 50%;
+  border: 3px solid var(--gold-bright);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  object-fit: cover;
+  background: #fdf3df;
+}
+
+.btn-reset-link {
+  margin-top: 2px;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: #f4c89b;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.btn-reset-link.confirming {
+  color: #fca5a5;
+  font-weight: 900;
 }
 
 .title-plaque h1 {
@@ -873,20 +945,25 @@ body {
 
 @media (max-height: 700px) {
   .title-card {
-    padding: 15px 15px;
+    padding: 13px 15px;
   }
-  .title-emblem {
-    width: 66px;
-    height: 66px;
+  .title-polaroid {
+    width: 104px;
     margin-bottom: 6px;
   }
+  .clear-polaroid {
+    width: 138px;
+  }
+  .go-polaroid {
+    width: 116px;
+  }
   .title-plaque h1 {
-    font-size: 28px;
+    font-size: 27px;
   }
   .mini-rules {
-    margin-top: 12px;
-    padding: 9px 12px 9px 22px;
-    font-size: 12px;
+    margin-top: 10px;
+    padding: 8px 12px 8px 22px;
+    font-size: 11.5px;
   }
   .btn-wood {
     min-height: 44px;

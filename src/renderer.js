@@ -131,6 +131,16 @@ export class GoldMinerRenderer {
     this.offsetY = Math.max(0, (rect.height - WORLD.HEIGHT * this.scale) * 0.25);
   }
 
+  screenToWorld(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    return {
+      x: (sx - this.offsetX) / (this.scale || 1),
+      y: (sy - this.offsetY) / (this.scale || 1),
+    };
+  }
+
   render(engine) {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -159,7 +169,8 @@ export class GoldMinerRenderer {
     this._drawUndergroundTexture(ctx, palette);
     this._drawMineTimberFrame(ctx);
 
-    // 3. Prospector miner & winch assembly on surface deck
+    // 3. Prospector boyfriend-miner, surface puppy & Ragdoll cat on wooden deck
+    this._drawSurfacePets(ctx, engine);
     this._drawMinerAndWinch(ctx, engine);
 
     // 4. Buried & moving items (draw ungrabbed first)
@@ -171,10 +182,11 @@ export class GoldMinerRenderer {
     // 5. Rope, claw, caught item, and flying dynamite
     this._drawRopeAndClaw(ctx, engine);
 
-    // 6. Shockwaves, particles, and floating popups
+    // 6. Shockwaves, particles, floating popups, and surface pet chat bubbles
     this._drawShockwaves(ctx, engine.shockwaves);
     this._drawParticles(ctx, engine.particles);
     this._drawFloatingTexts(ctx, engine.floatingTexts);
+    this._drawSurfaceBubbles(ctx, engine.surfaceBubbles || []);
 
     ctx.restore();
     ctx.restore();
@@ -367,11 +379,266 @@ export class GoldMinerRenderer {
       ctx.fill();
     }
 
-    // Small decorative wooden ore cart on the left surface
-    this._drawMineCart(ctx, 64, plankY);
+    // Small decorative wooden ore cart on the far left surface
+    this._drawMineCart(ctx, 48, plankY);
 
-    // Small lantern on the right timber post
-    this._drawLantern(ctx, 388, plankY);
+    // Small lantern on the far right timber post
+    this._drawLantern(ctx, 408, plankY);
+  }
+
+  _drawSurfacePets(ctx, engine) {
+    const deckY = WORLD.GROUND_Y - 7;
+    const t = engine.elapsed;
+    const puppyBounce = engine.petBounce?.puppy
+      ? -Math.sin((engine.petBounce.puppy / 0.48) * Math.PI) * 11
+      : 0;
+    const catBounce = engine.petBounce?.cat
+      ? -Math.sin((engine.petBounce.cat / 0.45) * Math.PI) * 9
+      : 0;
+
+    // --- Left Surface Companion: Curly Caramel Doodle Puppy (x = 122) ---
+    ctx.save();
+    ctx.translate(122, deckY + puppyBounce);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+
+    // Wagging white-tipped tail (wags extra fast when happy/celebrating!)
+    const wagSpeed = engine.miner.state === 'celebrate' || puppyBounce < 0 ? 18 : 7.5;
+    const tailAngle = Math.sin(t * wagSpeed) * 0.45;
+    ctx.save();
+    ctx.translate(-14, -10);
+    ctx.rotate(-0.5 + tailAngle);
+    ctx.fillStyle = '#A85B2A';
+    ctx.beginPath();
+    ctx.ellipse(-6, -5, 9, 4.2, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFFBEB';
+    ctx.beginPath();
+    ctx.arc(-12, -8, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Fluffy caramel body
+    ctx.fillStyle = '#B4622D';
+    ctx.beginPath();
+    ctx.ellipse(0, -11, 14, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // White fluffy chest + pastel pink harness
+    ctx.fillStyle = '#FFF7ED';
+    ctx.beginPath();
+    ctx.ellipse(6, -12, 7.5, 8, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#F9A8D4';
+    ctx.beginPath();
+    ctx.roundRect(-4, -14, 15, 7, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute white paws
+    ctx.fillStyle = '#FFF7ED';
+    ctx.beginPath();
+    ctx.ellipse(-5, -2.5, 4.5, 2.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(8, -2.5, 4.5, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Curly doodle head + floppy ears
+    const headBob = Math.sin(t * 4.5) * 1.1;
+    ctx.save();
+    ctx.translate(4, -24 + headBob);
+    ctx.fillStyle = '#9A4D20';
+    ctx.beginPath();
+    ctx.ellipse(-11, 3, 5.5, 9, 0.25, 0, Math.PI * 2);
+    ctx.ellipse(11, 3, 5.5, 9, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#B8652E';
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // White doodle muzzle
+    ctx.fillStyle = '#FFFDF7';
+    ctx.beginPath();
+    ctx.ellipse(2, 4, 8, 5.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Happy pink tongue
+    ctx.fillStyle = '#FB7185';
+    ctx.beginPath();
+    ctx.ellipse(3, 9.5, 3, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Shiny black nose & bright eyes
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.ellipse(3, 2, 3.2, 2.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-4.2, -3.5, 2.2, 0, Math.PI * 2);
+    ctx.arc(6.5, -3.5, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(-4.8, -4.3, 0.8, 0, Math.PI * 2);
+    ctx.arc(5.9, -4.3, 0.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // --- Right Surface Companion: Fluffy Blue-Bicolor Ragdoll Cat (x = 338) ---
+    ctx.save();
+    ctx.translate(338, deckY + catBounce);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+
+    // Plush swaying grey-taupe tail
+    const tailSway = Math.sin(t * 2.4) * 0.22;
+    ctx.save();
+    ctx.translate(15, -7);
+    ctx.rotate(tailSway);
+    ctx.fillStyle = '#9A938C';
+    ctx.beginPath();
+    ctx.ellipse(10, -4, 12, 5.2, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Fluffy cream-white loafing body
+    ctx.fillStyle = '#FAF5EE';
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 18, 11.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Soft grey back saddle patch
+    ctx.fillStyle = '#ABA49D';
+    ctx.beginPath();
+    ctx.ellipse(4, -14, 10, 5.5, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute tucked front paws
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(-12, -3, 5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(-3, -2.5, 4.8, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Ragdoll head
+    ctx.save();
+    ctx.translate(-9, -22);
+
+    // Grey-taupe ears
+    ctx.fillStyle = '#8C857F';
+    ctx.beginPath();
+    ctx.moveTo(-10, -5);
+    ctx.lineTo(-12, -16);
+    ctx.lineTo(-3, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(10, -5);
+    ctx.lineTo(12, -16);
+    ctx.lineTo(3, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Round fluffy head
+    ctx.fillStyle = '#FAF5EE';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 13, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Classic blue-bicolor grey mask leaving inverted white V
+    ctx.fillStyle = '#9C948D';
+    ctx.beginPath();
+    ctx.arc(-6, -2, 6, Math.PI * 0.65, Math.PI * 1.9);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(6, -2, 6, Math.PI * 1.1, Math.PI * 2.35);
+    ctx.fill();
+
+    // Inverted white V blaze on nose bridge
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(-6, 5);
+    ctx.lineTo(6, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    const startled = (engine.catStartled || 0) > 0;
+    const sleeping = !startled && engine.miner.state === 'idle' && Math.sin(t * 0.45) > 0.25;
+
+    if (sleeping) {
+      // Cozy closed curved sleeping eyes + drifting Zzz
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(-5, -1, 2.6, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(5, -1, 2.6, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+
+      const zFloat = (t * 14) % 18;
+      ctx.fillStyle = 'rgba(255, 248, 231, 0.85)';
+      ctx.font = '800 10px sans-serif';
+      ctx.fillText('z', 14 + zFloat * 0.3, -12 - zFloat);
+    } else if (startled) {
+      // Wide shocked blue eyes!
+      for (const ex of [-5, 5]) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(ex, -1.5, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(ex, -1.5, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // Iconic royal grumpy-cute squinting blue eyes!
+      for (const ex of [-5, 5]) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.ellipse(ex, -1, 3.1, 2.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(ex - 0.5, -1, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Heavy unimpressed upper eyelids
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-8.5, -3.2);
+      ctx.lineTo(-1.5, -2.2);
+      ctx.moveTo(8.5, -3.2);
+      ctx.lineTo(1.5, -2.2);
+      ctx.stroke();
+    }
+
+    // Tiny pink nose
+    ctx.fillStyle = '#F472B6';
+    ctx.beginPath();
+    ctx.arc(0, 2.5, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
   }
 
   _drawMineCart(ctx, x, deckY) {
@@ -477,29 +744,47 @@ export class GoldMinerRenderer {
 
     // Slight body vibration when pulling heavy weight
     const strainX = m.state === 'pulling_heavy' ? Math.sin(t * 48) * 1.6 : 0;
+    const pokeLift = engine.petBounce?.miner
+      ? -Math.sin((engine.petBounce.miner / 0.45) * Math.PI) * 8
+      : 0;
     const bobY =
-      m.state === 'celebrate'
+      pokeLift +
+      (m.state === 'celebrate'
         ? -Math.abs(Math.sin(t * 14)) * 7
         : m.state === 'pulling_heavy'
           ? Math.sin(t * 12) * 1.4
-          : Math.sin(t * 3.2) * 1.1;
+          : Math.sin(t * 3.2) * 1.1);
 
     ctx.save();
     ctx.translate(strainX, bobY);
 
-    // --- Miner Body (Red Flannel + Blue Denim Overalls) ---
+    // --- Boyfriend-Miner Body (Red Plaid Flannel + Blue Denim Overalls) ---
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.3;
 
     // Shoulders / Red Flannel Shirt
-    ctx.fillStyle = '#DC2626';
+    ctx.fillStyle = '#C82828';
     ctx.beginPath();
     ctx.roundRect(-24, -44, 48, 30, 12);
     ctx.fill();
     ctx.stroke();
 
+    // Subtle plaid lines on flannel sleeves
+    ctx.strokeStyle = 'rgba(65, 14, 14, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-21, -34);
+    ctx.lineTo(21, -34);
+    ctx.moveTo(-19, -43);
+    ctx.lineTo(-19, -20);
+    ctx.moveTo(19, -43);
+    ctx.lineTo(19, -20);
+    ctx.stroke();
+
     // Blue Denim Overalls front
-    ctx.fillStyle = '#2563EB';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
+    ctx.fillStyle = '#2B5EA7';
     ctx.beginPath();
     ctx.roundRect(-16, -38, 32, 24, 6);
     ctx.fill();
@@ -515,7 +800,7 @@ export class GoldMinerRenderer {
     }
 
     // Left arm resting on frame / celebrating
-    ctx.fillStyle = '#DC2626';
+    ctx.fillStyle = '#C82828';
     ctx.beginPath();
     if (m.state === 'celebrate') {
       ctx.roundRect(-34, -64, 12, 26, 6);
@@ -527,75 +812,82 @@ export class GoldMinerRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // --- Miner Head ---
+    // --- Boyfriend Head (matching his friendly portrait, tousled black hair, no old beard!) ---
     // Ears
-    ctx.fillStyle = '#FDBA8C';
+    ctx.fillStyle = '#F7C6A3';
     ctx.beginPath();
-    ctx.arc(-18, -55, 5, 0, Math.PI * 2);
-    ctx.arc(18, -55, 5, 0, Math.PI * 2);
+    ctx.arc(-18, -55, 4.8, 0, Math.PI * 2);
+    ctx.arc(18, -55, 4.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Face
-    ctx.fillStyle = '#FECDAA';
+    ctx.fillStyle = '#FCD8BC';
     ctx.beginPath();
-    ctx.arc(0, -56, 18, 0, Math.PI * 2);
+    ctx.arc(0, -56, 17.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Rosy cheeks (deeper red when straining heavy)
-    ctx.fillStyle = m.state === 'pulling_heavy' ? 'rgba(239, 68, 68, 0.55)' : 'rgba(248, 113, 113, 0.34)';
+    // Short tousled black hair tufts peeking below hat brim
+    ctx.fillStyle = '#1E1A18';
     ctx.beginPath();
-    ctx.ellipse(-10, -51, 4.2, 2.8, 0, 0, Math.PI * 2);
-    ctx.ellipse(10, -51, 4.2, 2.8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Bushy Classic White Prospector Beard & Mustache
-    ctx.fillStyle = '#FFFDF7';
-    ctx.beginPath();
-    ctx.moveTo(-17, -50);
-    ctx.quadraticCurveTo(-19, -34, 0, -31);
-    ctx.quadraticCurveTo(19, -34, 17, -50);
-    ctx.quadraticCurveTo(8, -46, 0, -48);
-    ctx.quadraticCurveTo(-8, -46, -17, -50);
+    ctx.moveTo(-18, -58);
+    ctx.quadraticCurveTo(-19, -68, -10, -70);
+    ctx.lineTo(10, -70);
+    ctx.quadraticCurveTo(19, -68, 18, -58);
+    ctx.lineTo(14, -62);
+    ctx.lineTo(9, -59);
+    ctx.lineTo(4, -64);
+    ctx.lineTo(-1, -59);
+    ctx.lineTo(-6, -64);
+    ctx.lineTo(-12, -59);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
+
+    // Rosy cheeks (deeper red when straining heavy)
+    ctx.fillStyle =
+      m.state === 'pulling_heavy'
+        ? 'rgba(239, 68, 68, 0.52)'
+        : 'rgba(248, 113, 113, 0.32)';
+    ctx.beginPath();
+    ctx.ellipse(-10, -50, 4, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(10, -50, 4, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     // Mouth / Expression
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
     if (m.state === 'celebrate') {
-      ctx.fillStyle = '#991B1B';
+      ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(0, -45, 5.5, 0, Math.PI);
+      ctx.arc(0, -47, 6.2, 0.08, Math.PI - 0.08);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
     } else if (m.state === 'shocked') {
       ctx.fillStyle = '#7F1D1D';
       ctx.beginPath();
-      ctx.ellipse(0, -44, 4.5, 5.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -45, 4.2, 5.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     } else if (m.state === 'pulling_heavy') {
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.roundRect(-6, -47, 12, 5, 2);
+      ctx.roundRect(-6, -48, 12, 5, 2);
       ctx.fill();
+      ctx.stroke();
+    } else {
+      // Friendly warm smile
+      ctx.beginPath();
+      ctx.arc(0, -49, 5.8, 0.18 * Math.PI, 0.82 * Math.PI);
       ctx.stroke();
     }
 
-    // Mustache wings
-    ctx.fillStyle = '#FFFBEB';
+    // Subtle nose
+    ctx.strokeStyle = '#C98A68';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(-6.5, -49.5, 7.5, 3.6, -0.18, 0, Math.PI * 2);
-    ctx.ellipse(6.5, -49.5, 7.5, 3.6, 0.18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Bulbous friendly nose
-    ctx.fillStyle = '#F59E7A';
-    ctx.beginPath();
-    ctx.arc(0, -54, 4.4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(0, -52.5, 2.2, 0.2, Math.PI - 0.2);
     ctx.stroke();
 
     // Eyes (vary by expression)
@@ -604,44 +896,47 @@ export class GoldMinerRenderer {
       ctx.lineWidth = 2.4;
       for (const ex of [-6.5, 6.5]) {
         ctx.beginPath();
-        ctx.arc(ex, -59, 3.6, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.arc(ex, -57, 3.6, Math.PI * 1.1, Math.PI * 1.9);
         ctx.stroke();
       }
+      // Cute little floating pink heart right next to hat!
+      this._drawHeart(ctx, 25, -82, 6, '#FB7185');
     } else if (m.state === 'pulling_heavy') {
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.4;
-      // Squinting > < eyes
       ctx.beginPath();
-      ctx.moveTo(-10, -61);
-      ctx.lineTo(-4.5, -58.5);
-      ctx.lineTo(-10, -56);
-      ctx.moveTo(10, -61);
-      ctx.lineTo(4.5, -58.5);
-      ctx.lineTo(10, -56);
+      ctx.moveTo(-10, -59.5);
+      ctx.lineTo(-4.5, -57);
+      ctx.lineTo(-10, -54.5);
+      ctx.moveTo(10, -59.5);
+      ctx.lineTo(4.5, -57);
+      ctx.lineTo(10, -54.5);
       ctx.stroke();
     } else {
-      const lookX = Math.sin(engine.hook.angle) * 1.6;
-      const eyeR = m.state === 'shocked' ? 4 : 3;
+      const lookX = Math.sin(engine.hook.angle) * 1.5;
+      const eyeR = m.state === 'shocked' ? 3.8 : 2.9;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
       for (const ex of [-6.5, 6.5]) {
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(ex, -59.5, eyeR, 0, Math.PI * 2);
+        ctx.arc(ex, -57.5, eyeR, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = INK;
         ctx.beginPath();
-        ctx.arc(ex + lookX, -59.2, m.state === 'shocked' ? 1.5 : 1.7, 0, Math.PI * 2);
+        ctx.arc(ex + lookX, -57.3, m.state === 'shocked' ? 1.5 : 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Expressive bushy white eyebrows
-      ctx.strokeStyle = '#FFFDF7';
-      ctx.lineWidth = 2.6;
+      // Clean dark eyebrows
+      ctx.strokeStyle = '#1E1A18';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(-11, -64.5);
-      ctx.lineTo(-3, -64);
-      ctx.moveTo(3, -64);
-      ctx.lineTo(11, -64.5);
+      ctx.moveTo(-10.5, -62.5);
+      ctx.lineTo(-3.2, -62);
+      ctx.moveTo(3.2, -62);
+      ctx.lineTo(10.5, -62.5);
       ctx.stroke();
     }
 
@@ -1175,69 +1470,139 @@ export class GoldMinerRenderer {
     ctx.scale(dir, 1);
 
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.1;
+    ctx.lineWidth = 2;
 
-    // Cute scurrying feet
-    ctx.fillStyle = '#F9A8D4';
-    ctx.beginPath();
-    ctx.ellipse(-9 + pawKick, 13, 5.5, 3.2, 0, 0, Math.PI * 2);
-    ctx.ellipse(9 - pawKick, 13, 5.5, 3.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Plump brown mole body
-    const bodyGrad = ctx.createRadialGradient(-4, -5, 2, 0, 0, 20);
-    bodyGrad.addColorStop(0, '#B47B56');
-    bodyGrad.addColorStop(0.7, '#7C4A2D');
-    bodyGrad.addColorStop(1, '#522E1A');
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.ellipse(0, 1, 18, 13.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Lighter belly patch
-    ctx.fillStyle = '#D9B296';
-    ctx.beginPath();
-    ctx.ellipse(2, 5, 10, 6.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tiny round ear
-    ctx.fillStyle = '#7C4A2D';
-    ctx.beginPath();
-    ctx.arc(-5, -10, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Cute pink snout
-    ctx.fillStyle = '#F472B6';
-    ctx.beginPath();
-    ctx.arc(17, 0, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Bright eye
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(9, -4, 3.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = INK;
-    ctx.beginPath();
-    ctx.arc(10.2, -4, 1.8, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tiny buck tooth
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(11.5, 4, 3.5, 3.5);
-    ctx.strokeRect(11.5, 4, 3.5, 3.5);
-
-    // Diamond Mole carries a gleaming diamond on its nose/head!
     if (item.type === 'mole_diamond') {
+      // Underground Diamond-Carrying Curly Caramel Doodle Puppy! ($602 / $902)
+      // Wagging white-tipped tail
+      ctx.fillStyle = '#A85B2A';
+      ctx.beginPath();
+      ctx.ellipse(-18, -4 + pawKick * 0.4, 7, 3.6, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFFBEB';
+      ctx.beginPath();
+      ctx.arc(-22, -6 + pawKick * 0.4, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // White running paws
+      ctx.fillStyle = '#FFF7ED';
+      ctx.beginPath();
+      ctx.ellipse(-9 + pawKick, 12, 5, 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(9 - pawKick, 12, 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Curly caramel body + pastel pink harness band
+      ctx.fillStyle = '#B8652E';
+      ctx.beginPath();
+      ctx.ellipse(-1, 2, 16, 11.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#F9A8D4';
+      ctx.beginPath();
+      ctx.roundRect(-5, -8, 9, 20, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Fluffy head + floppy ear
+      ctx.fillStyle = '#B8652E';
+      ctx.beginPath();
+      ctx.arc(10, -4, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#9A4D20';
+      ctx.beginPath();
+      ctx.ellipse(4, -2, 4.5, 7, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // White snout + happy pink tongue + black nose
+      ctx.fillStyle = '#FFFDF7';
+      ctx.beginPath();
+      ctx.ellipse(16, -1, 6.2, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.arc(17, 4.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(20, -2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(13, -7, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gleaming cyan diamond proudly balanced above snout!
       ctx.save();
-      ctx.translate(15, -11);
-      this._drawDiamond(ctx, 8.5, elapsed + item.animPhase);
+      ctx.translate(15, -15);
+      this._drawDiamond(ctx, 8.8, elapsed + item.animPhase);
       ctx.restore();
+    } else {
+      // Underground Grumpy-Cute Fluffy Blue-Bicolor Ragdoll Cat! ($2)
+      // Fluffy grey plume tail
+      ctx.fillStyle = '#9A938C';
+      ctx.beginPath();
+      ctx.ellipse(-19, -5 + pawKick * 0.35, 9, 4.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // White trotting paws
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(-8 + pawKick, 12, 4.8, 2.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(9 - pawKick, 12, 4.8, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Fluffy cream-white body + grey saddle
+      ctx.fillStyle = '#FAF5EE';
+      ctx.beginPath();
+      ctx.ellipse(-1, 2, 16.5, 11.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#A8A099';
+      ctx.beginPath();
+      ctx.ellipse(-3, -2, 9.5, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Grey-taupe ear + fluffy head
+      ctx.fillStyle = '#8C857F';
+      ctx.beginPath();
+      ctx.moveTo(6, -11);
+      ctx.lineTo(10, -19);
+      ctx.lineTo(14, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FAF5EE';
+      ctx.beginPath();
+      ctx.arc(11, -3, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Iconic grumpy-cute blue eye & pink nose
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.ellipse(14.5, -4.5, 2.7, 2.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(15.2, -4.5, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(11.5, -6.8);
+      ctx.lineTo(17.8, -5.8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#F472B6';
+      ctx.beginPath();
+      ctx.arc(20, -1.5, 2, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     ctx.restore();
@@ -1330,6 +1695,66 @@ export class GoldMinerRenderer {
     ctx.restore();
   }
 
+  _drawHeart(ctx, x, y, size, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.85);
+    ctx.bezierCurveTo(-size * 1.25, size * 0.1, -size * 1.15, -size * 0.9, 0, -size * 0.25);
+    ctx.bezierCurveTo(size * 1.15, -size * 0.9, size * 1.25, size * 0.1, 0, size * 0.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawSurfaceBubbles(ctx, bubbles) {
+    for (const b of bubbles) {
+      const alpha = b.life < 0.35 ? Math.max(0, b.life / 0.35) : 1;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = '800 11.5px "PingFang SC", "Arial Rounded MT Bold", sans-serif';
+      const padX = 9;
+      const w = Math.min(185, Math.max(66, b.text.length * 11.5 + padX * 2));
+      const h = 24;
+      const bx = Math.max(12, Math.min(WORLD.WIDTH - w - 12, b.x - w / 2));
+      const by = Math.max(6, b.y - h);
+
+      ctx.fillStyle = '#FFFDF5';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, w, h, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Little speech pointer triangle
+      const tipX = Math.max(bx + 12, Math.min(bx + w - 12, b.x));
+      ctx.fillStyle = '#FFFDF5';
+      ctx.beginPath();
+      ctx.moveTo(tipX - 5, by + h - 1);
+      ctx.lineTo(tipX, by + h + 6);
+      ctx.lineTo(tipX + 5, by + h - 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(tipX - 5, by + h);
+      ctx.lineTo(tipX, by + h + 6);
+      ctx.lineTo(tipX + 5, by + h);
+      ctx.stroke();
+
+      ctx.fillStyle = INK;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.text, bx + w / 2, by + h / 2 + 0.5);
+      ctx.restore();
+    }
+  }
+
   _drawShockwaves(ctx, shockwaves) {
     for (const sw of shockwaves) {
       const alpha = Math.max(0, sw.life / sw.maxLife);
@@ -1352,6 +1777,8 @@ export class GoldMinerRenderer {
 
       if (p.kind === 'spark') {
         this._drawStarGlint(ctx, p.x, p.y, p.size * 1.6, p.color);
+      } else if (p.kind === 'heart') {
+        this._drawHeart(ctx, p.x, p.y, p.size, p.color);
       } else if (p.kind === 'coin') {
         ctx.strokeStyle = '#92400E';
         ctx.lineWidth = 1.2;

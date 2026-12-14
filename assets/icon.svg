@@ -56,8 +56,9 @@
     <polygon points="0,-36 16,-8 -16,-8" fill="#F0F9FF" opacity="0.8"/>
   </g>
 
-  <!-- Crisp star glints -->
-  <path d="M138 164 L148 188 L172 198 L148 208 L138 232 L128 208 L104 198 L128 188 Z" fill="#FFFFFF"/>
+  <!-- Cute subtle pink cartoon heart accent -->
+  <path d="M138 168 C138 152 114 148 114 166 C114 182 138 196 138 202 C138 196 162 182 162 166 C162 148 138 152 138 168 Z"
+        fill="#FB7185" stroke="#2B1508" stroke-width="8" stroke-linejoin="round"/>
   <path d="M366 392 L373 408 L389 415 L373 422 L366 438 L359 422 L343 415 L359 408 Z" fill="#FEF08A"/>
 
   <!-- Subtle wooden inner frame (stays cleanly inside iOS squircle safe zone) -->

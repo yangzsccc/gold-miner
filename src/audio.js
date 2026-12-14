@@ -196,6 +196,21 @@ export class SoundManager {
         this._tone('sawtooth', 311, 240, 0.42, 0.14, 0.36);
         break;
 
+      case 'pet_puppy':
+        this._tone('triangle', 540, 760, 0.08, 0.14, 0);
+        this._tone('triangle', 620, 880, 0.09, 0.14, 0.09);
+        break;
+
+      case 'pet_cat':
+        this._tone('sine', 660, 920, 0.11, 0.12, 0);
+        this._tone('sine', 920, 560, 0.16, 0.11, 0.1);
+        break;
+
+      case 'pet_miner':
+        this._tone('sine', 784, 988, 0.1, 0.12, 0);
+        this._tone('sine', 1046, 1318, 0.14, 0.12, 0.07);
+        break;
+
       default:
         break;
     }

@@ -8,6 +8,7 @@ import { GoldMinerEngine } from './engine.js';
 import { GoldMinerRenderer } from './renderer.js';
 import { SoundManager } from './audio.js';
 import {
+  clearAllData,
   clearRunState,
   loadPrefs,
   loadRunState,
@@ -48,6 +49,8 @@ const els = {
 
   screenClear: $('screen-clear'),
   clearTitle: $('clear-title'),
+  clearArt: $('clear-art'),
+  clearCaption: $('clear-caption'),
   clearScore: $('clear-score'),
   clearGoal: $('clear-goal'),
   btnToShop: $('btn-to-shop'),
@@ -65,9 +68,11 @@ const els = {
   btnResume: $('btn-resume'),
   btnRestartFromPause: $('btn-restart-from-pause'),
   btnBackTitle: $('btn-back-title'),
+  btnResetData: $('btn-reset-data'),
 
   screenGameOver: $('screen-gameover'),
   goNewRecord: $('go-new-record'),
+  goPetNote: $('go-pet-note'),
   goReason: $('go-reason'),
   goScore: $('go-score'),
   goGoal: $('go-goal'),
@@ -79,19 +84,64 @@ const els = {
 
 const formatMoney = (n) => `$${Math.max(0, Math.floor(n)).toLocaleString('en-US')}`;
 
+const SHOP_GREETINGS = [
+  '宝宝挑点趁手的，今天我亲自看店！',
+  '挖累了吧？来看看有什么趁手道具～',
+  '狗子和猫主子都在上面给你加油呢！',
+  '挑好了咱就继续下一关，我陪你！',
+];
+
 const SHOP_PRAISE = {
-  dynamite: '好主意！抓到大石头就炸掉，绝不浪费一秒钟！',
-  strength: '喝下这瓶大力水，下一关拉巨型金块像提棉花一样快！',
-  clover: '幸运草在手，下一关神秘福袋更容易开出大奖！',
-  rock_book: '石头收藏书！下一关石头也能卖 3 倍好价钱！',
-  diamond_polish: '优质钻石水！下一关钻石每颗都能卖到 $900！',
+  dynamite: '不喜欢的臭石头咱直接炸了，绝不委屈宝宝！',
+  strength: '喝了这瓶大力水，大金块一秒拎起来，比我力气都大！',
+  clover: '幸运草送你，我的好运也全分你一半 ♥',
+  rock_book: '连石头都能卖 3 倍价，以后抓到石头也当捡漏啦！',
+  diamond_polish: '游戏里钻石涨到 $900，但你在我心里无价 ♥',
 };
+
+const CLEAR_POLAROIDS = [
+  {
+    src: './assets/art/couple_family.jpg',
+    caption: '轻松拿下！全家一起给你鼓掌 ♥',
+  },
+  {
+    src: './assets/art/pets_meme.jpg',
+    caption: '狗子激动得压在猫头上，猫：终究是我扛下了所有…',
+  },
+  {
+    src: './assets/art/puppy_card.jpg',
+    caption: '卷毛狗子发来贺电：麻麻快多挖点买肉干！',
+  },
+  {
+    src: './assets/art/cat_card.jpg',
+    caption: '布偶监工勉强点头：嗯，这波操作配得上加餐。',
+  },
+  {
+    src: './assets/art/boyfriend_miner.jpg',
+    caption: '太准啦！比钻石还闪耀的只有你 ♥',
+  },
+  {
+    src: './assets/art/pets_meme.jpg',
+    caption: '家里两位毛孩子已就位，继续冲下一关！',
+  },
+  {
+    src: './assets/art/couple_family.jpg',
+    caption: '越挖越厉害，男朋友宣布你就是矿区大老板！',
+  },
+];
+
+const GAME_OVER_NOTES = [
+  '狗子和猫主子已经贴贴安慰你啦，再来一局！',
+  '猫主子说不是你的错，是这关石头太碍事喵～',
+  '狗子叼来一颗隐形大钻安慰你，重来肯定过！',
+];
 
 const prefs = loadPrefs();
 let stats = loadStats();
 let hasLaunchedOnce = false;
 let displayedScore = 0;
 let lastRenderedBuffKey = '';
+let resetConfirmArmed = false;
 
 const sound = new SoundManager(prefs.muted);
 const renderer = new GoldMinerRenderer(els.canvas);
@@ -139,14 +189,15 @@ function handleEngineEvent(evt) {
       break;
 
     case 'enter_shop':
-      els.shopSpeech.textContent = '挑点趁手的家伙再下矿吧！';
+      els.shopSpeech.textContent =
+        SHOP_GREETINGS[engine.level % SHOP_GREETINGS.length];
       renderShopItems();
       syncAllUI();
       break;
 
     case 'shop_buy':
       els.shopSpeech.textContent =
-        SHOP_PRAISE[evt.item.id] || '成交！祝你下一关满载而归！';
+        SHOP_PRAISE[evt.item.id] || '成交！祝宝宝下一关满载而归 ♥';
       saveRunState({
         level: engine.level,
         score: engine.score,
@@ -161,7 +212,7 @@ function handleEngineEvent(evt) {
     case 'shop_reject':
       els.shopSpeech.textContent =
         evt.reason === '金币不足'
-          ? '金币还差一点，先去下一关多挖点金子吧！'
+          ? '乖，金币还差一丢丢，下关再抓块大金子回来买～'
           : evt.reason;
       break;
 
@@ -175,8 +226,10 @@ function handleEngineEvent(evt) {
       });
       clearRunState();
       els.goNewRecord.classList.toggle('hidden', !isNewRecord);
+      els.goPetNote.textContent =
+        GAME_OVER_NOTES[engine.level % GAME_OVER_NOTES.length];
       const deficit = Math.max(0, engine.goal - engine.score);
-      els.goReason.textContent = `距离第 ${engine.level} 关目标还差 ${formatMoney(deficit)}，下次一定行！`;
+      els.goReason.textContent = `距离第 ${engine.level} 关目标只差 ${formatMoney(deficit)}，下次一定轻松拿下！`;
       els.goScore.textContent = formatMoney(engine.score);
       els.goGoal.textContent = formatMoney(engine.goal);
       els.goLevel.textContent = `第 ${engine.level} 关`;
@@ -355,10 +408,16 @@ function syncAllUI() {
   if (m === 'title') {
     syncTitleScreen();
   } else if (m === 'level_clear') {
+    const card = CLEAR_POLAROIDS[(engine.level - 1) % CLEAR_POLAROIDS.length];
     els.clearTitle.textContent = `第 ${engine.level} 关 达成目标！`;
+    els.clearArt.src = card.src;
+    els.clearCaption.textContent = card.caption;
     els.clearScore.textContent = formatMoney(engine.score);
     els.clearGoal.textContent = formatMoney(engine.goal);
   } else if (m === 'paused') {
+    resetConfirmArmed = false;
+    els.btnResetData.textContent = '重置本机历史记录';
+    els.btnResetData.classList.remove('confirming');
     els.pauseDesc.textContent = `第 ${engine.level} 关 · ${engine.levelName}`;
   }
 
@@ -372,6 +431,11 @@ els.canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   sound.unlock();
   if (engine.mode === 'playing') {
+    // Allow playful tapping on surface pets/boyfriend without wasting a hook shot
+    const pt = renderer.screenToWorld(e.clientX, e.clientY);
+    if (engine.pokeSurface(pt.x, pt.y)) {
+      return;
+    }
     if (engine.launchHook()) {
       hasLaunchedOnce = true;
     }
@@ -451,6 +515,22 @@ els.btnRestartFromPause.addEventListener('click', () => {
 els.btnBackTitle.addEventListener('click', () => {
   sound.unlock();
   engine.mode = 'title';
+  syncAllUI();
+});
+
+els.btnResetData.addEventListener('click', () => {
+  sound.unlock();
+  if (!resetConfirmArmed) {
+    resetConfirmArmed = true;
+    els.btnResetData.textContent = '再次点击确认清空全部记录';
+    els.btnResetData.classList.add('confirming');
+    return;
+  }
+  resetConfirmArmed = false;
+  clearAllData();
+  stats = loadStats();
+  hasLaunchedOnce = false;
+  engine.loadTitlePreview();
   syncAllUI();
 });
 

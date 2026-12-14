@@ -59,6 +59,9 @@ export class GoldMinerEngine {
     this.particles = [];
     this.floatingTexts = [];
     this.shockwaves = [];
+    this.surfaceBubbles = [];
+    this.petBounce = { puppy: 0, cat: 0, miner: 0 };
+    this.catStartled = 0;
 
     this.elapsed = 0;
     this.shake = 0;
@@ -150,6 +153,9 @@ export class GoldMinerEngine {
     this.particles = [];
     this.floatingTexts = [];
     this.shockwaves = [];
+    this.surfaceBubbles = [];
+    this.petBounce = { puppy: 0, cat: 0, miner: 0 };
+    this.catStartled = 0;
     this.shake = 0;
     this.dynamiteFly = null;
     this.hook = this._createInitialHook();
@@ -176,6 +182,69 @@ export class GoldMinerEngine {
       this.mode = 'playing';
       this._emit('resumed');
     }
+  }
+
+  /**
+   * Playful zero-gameplay-impact easter egg: tapping the puppy, Ragdoll cat,
+   * or boyfriend-miner on the wooden surface deck makes them bounce & chat!
+   * Strictly limited to the sky/deck band above the mine so hook aiming is unaffected.
+   */
+  pokeSurface(worldX, worldY) {
+    if (this.mode !== 'playing') return false;
+    if (worldY > WORLD.GROUND_Y + 8) return false;
+
+    const pick = (arr) => arr[Math.floor(this.rng() * arr.length)];
+
+    // Left deck: curly doodle puppy (~x=122, y=94)
+    if (Math.hypot(worldX - 122, worldY - 94) <= 32) {
+      this.petBounce.puppy = 0.48;
+      this._spawnHearts(122, 72, 4);
+      this._setSurfaceBubble(
+        'puppy',
+        122,
+        56,
+        pick(['汪！抓大金块买肉干！', '麻麻最厉害啦！', '汪汪！加油加油！', '我藏的钻可贵啦！'])
+      );
+      this._emit('pet_puppy');
+      return true;
+    }
+
+    // Right deck: fluffy blue-bicolor Ragdoll cat (~x=338, y=95)
+    if (Math.hypot(worldX - 338, worldY - 95) <= 34) {
+      this.petBounce.cat = 0.45;
+      this.catStartled = Math.max(this.catStartled, 1.4);
+      this._setSurfaceBubble(
+        'cat',
+        338,
+        56,
+        pick(['本喵正在监工…', '别吵本喵睡觉喵', '哼，勉强给你打气', '挖颗大钻就原谅你'])
+      );
+      this._emit('pet_cat');
+      return true;
+    }
+
+    // Center deck: boyfriend miner (~x=225, y=68)
+    if (Math.hypot(worldX - WORLD.WINCH_X, worldY - 68) <= 38) {
+      this.petBounce.miner = 0.45;
+      this.miner.state = 'celebrate';
+      this.miner.moodTimer = Math.max(this.miner.moodTimer, 0.65);
+      this._spawnHearts(WORLD.WINCH_X, 34, 5);
+      this._setSurfaceBubble(
+        'miner',
+        WORLD.WINCH_X,
+        24,
+        pick(['加油宝宝 ❤️', '你在我心里最贵！', '重石头直接炸掉！', '全家陪你挖矿～'])
+      );
+      this._emit('pet_miner');
+      return true;
+    }
+
+    return false;
+  }
+
+  _setSurfaceBubble(who, x, y, text) {
+    this.surfaceBubbles = this.surfaceBubbles.filter((b) => b.who !== who);
+    this.surfaceBubbles.push({ who, x, y, text, life: 2.1, maxLife: 2.1 });
   }
 
   launchHook() {
@@ -569,6 +638,9 @@ export class GoldMinerEngine {
     }
 
     this.shake = 20;
+    this.petBounce.cat = 0.6;
+    this.catStartled = 2.4;
+    this._setSurfaceBubble('cat', 338, 56, '吓死本喵了！');
     this._spawnFloatingText(
       initialBarrel.x,
       initialBarrel.y - 16,
@@ -604,7 +676,24 @@ export class GoldMinerEngine {
             ? '#FEF08A'
             : '#E5E7EB';
 
-    this._spawnFloatingText(popupX, popupY, `+$${earned}`, color, isBig ? 25 : 19);
+    const pick = (arr) => arr[Math.floor(this.rng() * arr.length)];
+    let popupText = `+$${earned}`;
+    if (item.type === 'mole') {
+      popupText = `${pick(['放开本喵！', '本喵很贵的！', '打扰睡觉！'])} +$${earned}`;
+      this.petBounce.cat = 0.4;
+    } else if (item.type === 'mole_diamond') {
+      popupText = `${pick(['狗子私房钻', '汪！送给麻麻'])} +$${earned}`;
+      this.petBounce.puppy = 0.55;
+      this._spawnHearts(popupX, WORLD.WINCH_Y - 10, 7);
+    } else if (item.type === 'diamond') {
+      popupText = `好准！+$${earned}`;
+      this._spawnHearts(popupX, WORLD.WINCH_Y - 10, 6);
+    } else if (item.type === 'gold_large') {
+      this.petBounce.puppy = 0.45;
+      this._spawnHearts(popupX, WORLD.WINCH_Y - 8, 4);
+    }
+
+    this._spawnFloatingText(popupX, popupY, popupText, color, isBig ? 23 : 18);
 
     if (isBig) {
       this._spawnGoldBurst(popupX, WORLD.WINCH_Y + 6, 18);
@@ -680,9 +769,10 @@ export class GoldMinerEngine {
     this.dynamiteFly = null;
     if (this.score >= this.goal) {
       this.mode = 'level_clear';
-      this.levelClearTimer = 2.0;
+      this.levelClearTimer = 5.5;
       this.miner.state = 'celebrate';
-      this.miner.moodTimer = 2.0;
+      this.miner.moodTimer = 5.5;
+      this._spawnHearts(WORLD.WINCH_X, WORLD.GROUND_Y - 40, 12);
       this._emit('level_pass', {
         level: this.level,
         score: this.score,
@@ -730,6 +820,25 @@ export class GoldMinerEngine {
         life: 0.35 + this.rng() * 0.3,
         maxLife: 0.65,
         gravity: 120,
+      });
+    }
+  }
+
+  _spawnHearts(x, y, count = 6) {
+    const palette = ['#FB7185', '#F472B6', '#FDA4AF', '#FF6B9D'];
+    for (let i = 0; i < count; i++) {
+      const spread = (this.rng() - 0.5) * 90;
+      this.particles.push({
+        kind: 'heart',
+        x: x + (this.rng() - 0.5) * 28,
+        y: y + (this.rng() - 0.5) * 14,
+        vx: spread,
+        vy: -55 - this.rng() * 65,
+        size: 5.5 + this.rng() * 4,
+        color: palette[i % palette.length],
+        life: 0.75 + this.rng() * 0.45,
+        maxLife: 1.2,
+        gravity: 30,
       });
     }
   }
@@ -819,6 +928,18 @@ export class GoldMinerEngine {
   }
 
   _updateEffects(dt) {
+    if (this.petBounce.puppy > 0) this.petBounce.puppy = Math.max(0, this.petBounce.puppy - dt);
+    if (this.petBounce.cat > 0) this.petBounce.cat = Math.max(0, this.petBounce.cat - dt);
+    if (this.petBounce.miner > 0) this.petBounce.miner = Math.max(0, this.petBounce.miner - dt);
+    if (this.catStartled > 0) this.catStartled = Math.max(0, this.catStartled - dt);
+
+    for (let i = this.surfaceBubbles.length - 1; i >= 0; i--) {
+      this.surfaceBubbles[i].life -= dt;
+      if (this.surfaceBubbles[i].life <= 0) {
+        this.surfaceBubbles.splice(i, 1);
+      }
+    }
+
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;

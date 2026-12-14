@@ -142,3 +142,14 @@ export function clearRunState() {
     // ignore
   }
 }
+
+export function clearAllData() {
+  const store = getStorage();
+  if (!store) return;
+  try {
+    store.removeItem(KEYS.SAVE);
+    store.removeItem(KEYS.STATS);
+  } catch {
+    // ignore
+  }
+}

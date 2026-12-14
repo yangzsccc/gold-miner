@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gold-miner-classic-v3';
+const CACHE_NAME = 'gold-miner-classic-v4';
 
 const PRECACHE_URLS = [
   './',
@@ -17,6 +17,11 @@ const PRECACHE_URLS = [
   './assets/icon-180.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/art/couple_family.jpg',
+  './assets/art/boyfriend_miner.jpg',
+  './assets/art/pets_meme.jpg',
+  './assets/art/puppy_card.jpg',
+  './assets/art/cat_card.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -50,7 +55,10 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  const isAssetImage = reqUrl.pathname.endsWith('.png') || reqUrl.pathname.endsWith('.svg');
+  const isAssetImage =
+    reqUrl.pathname.endsWith('.png') ||
+    reqUrl.pathname.endsWith('.svg') ||
+    reqUrl.pathname.endsWith('.jpg');
 
   if (isAssetImage) {
     event.respondWith(
